@@ -1,0 +1,42 @@
+<resources>
+    <string name="app_name">VoiceLog</string>
+
+    <!-- Tela principal -->
+    <string name="notes_one">1 nota</string>
+    <string name="notes_many">%d notas</string>
+    <string name="btn_new">NOVO REGISTRO DE VOZ</string>
+    <string name="empty_list">Nenhum registro ainda.\nToque em NOVO REGISTRO DE VOZ para começar.</string>
+
+    <!-- Painel de gravação -->
+    <string name="status_recording">● GRAVANDO</string>
+    <string name="status_paused">❚❚ PAUSADO</string>
+    <string name="hint_title">Título da anotação (ex.: Ideia para o TCC)</string>
+    <string name="btn_stop_save">PARAR E SALVAR</string>
+    <string name="btn_pause">PAUSAR</string>
+    <string name="btn_resume">RETOMAR</string>
+    <string name="btn_discard">DESCARTAR</string>
+    <string name="default_title">Registro %1$s</string>
+
+    <!-- Ações da lista -->
+    <string name="rename_title">Renomear registro</string>
+    <string name="delete_title">Excluir registro</string>
+    <string name="delete_message">\"%1$s\" será removido permanentemente do aparelho.</string>
+    <string name="action_save">Salvar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_delete">Excluir</string>
+    <string name="action_open_settings">Abrir configurações</string>
+
+    <!-- Mensagens -->
+    <string name="permission_denied">Permissão do microfone necessária para gravar.</string>
+    <string name="permission_settings_title">Permissão necessária</string>
+    <string name="permission_settings_message">O acesso ao microfone foi negado. Ative-o nas configurações do app para gravar.</string>
+    <string name="recording_error">Não foi possível iniciar a gravação.</string>
+    <string name="recording_too_short">Gravação muito curta. Tente novamente.</string>
+    <string name="playback_error">Não foi possível reproduzir este registro.</string>
+    <string name="delete_error">Não foi possível apagar o arquivo de áudio.</string>
+
+    <!-- Acessibilidade -->
+    <string name="cd_play_pause">Reproduzir ou pausar</string>
+    <string name="cd_rename">Renomear</string>
+    <string name="cd_delete">Excluir</string>
+</resources>

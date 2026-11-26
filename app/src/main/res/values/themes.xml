@@ -1,0 +1,22 @@
+<resources>
+    <!-- Tema único e escuro. Apague o arquivo values-night/themes.xml gerado pelo template. -->
+    <style name="Theme.VoiceLog" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/chess_green</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSurface">@color/chess_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/chess_surface</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="colorOutline">@color/chess_border</item>
+        <item name="android:windowBackground">@color/chess_background</item>
+        <item name="bottomSheetDialogTheme">@style/Theme.VoiceLog.BottomSheet</item>
+    </style>
+
+    <style name="Theme.VoiceLog.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.VoiceLog.BottomSheet</item>
+    </style>
+
+    <style name="Widget.VoiceLog.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/chess_background</item>
+    </style>
+</resources>

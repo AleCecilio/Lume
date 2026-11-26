@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Paleta inspirada no Chess.com (dark) -->
+    <color name="chess_background">#262421</color>
+    <color name="chess_surface">#302E2B</color>
+    <color name="chess_topbar">#211F1C</color>
+    <color name="chess_clock">#1E1C1A</color>
+    <color name="chess_border">#3D3B38</color>
+    <color name="chess_input_border">#454340</color>
+
+    <color name="chess_green">#81B64C</color>
+    <color name="chess_green_dark">#5D8C32</color>
+    <color name="chess_red">#CA3431</color>
+    <color name="chess_red_dark">#962320</color>
+    <color name="chess_gray">#3D3B38</color>
+    <color name="chess_gray_dark">#2B2926</color>
+
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#9E9C99</color>
+</resources>
