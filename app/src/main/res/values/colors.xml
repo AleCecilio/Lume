@@ -17,6 +17,7 @@
     <color name="chess_red_dark">#962320</color>
     <color name="chess_gray">#3D3B38</color>
     <color name="chess_gray_dark">#2B2926</color>
+    <color name="chess_amber">#E5A93B</color>
 
     <color name="text_primary">#FFFFFF</color>
     <color name="text_secondary">#9E9C99</color>

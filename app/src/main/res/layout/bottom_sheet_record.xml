@@ -19,7 +19,6 @@
         android:textSize="13sp"
         android:textStyle="bold" />
 
-    <!-- Relógio estilo partida de xadrez -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

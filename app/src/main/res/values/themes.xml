@@ -1,5 +1,4 @@
 <resources>
-    <!-- Tema único e escuro. Apague o arquivo values-night/themes.xml gerado pelo template. -->
     <style name="Theme.VoiceLog" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/chess_green</item>
         <item name="colorOnPrimary">@color/white</item>

@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Botão 3D estilo Chess.com: face + borda inferior de 4dp que "afunda" ao pressionar -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-
-    <!-- Pressionado: a face desce 3dp e a borda fica com 1dp -->
     <item android:state_pressed="true">
         <layer-list>
             <item>
@@ -19,8 +16,6 @@
             </item>
         </layer-list>
     </item>
-
-    <!-- Normal: borda inferior de 4dp -->
     <item>
         <layer-list>
             <item>

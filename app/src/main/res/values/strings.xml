@@ -1,13 +1,40 @@
 <resources>
     <string name="app_name">VoiceLog</string>
 
-    <!-- Tela principal -->
-    <string name="notes_one">1 nota</string>
-    <string name="notes_many">%d notas</string>
-    <string name="btn_new">NOVO REGISTRO DE VOZ</string>
-    <string name="empty_list">Nenhum registro ainda.\nToque em NOVO REGISTRO DE VOZ para começar.</string>
+    <!-- Estante de sub-diários -->
+    <string name="cadernos_one">1 sub-diário</string>
+    <string name="cadernos_many">%d sub-diários</string>
+    <string name="btn_new_diario">NOVO SUB-DIÁRIO</string>
+    <string name="registros_one">1 registro</string>
+    <string name="registros_many">%d registros</string>
+    <string name="dialog_diario_new_title">Novo sub-diário</string>
+    <string name="dialog_diario_edit_title">Editar sub-diário</string>
+    <string name="hint_diario_nome">Nome (ex.: Faculdade / TCC)</string>
+    <string name="hint_diario_desc">Descrição (opcional)</string>
+    <string name="label_cor">COR DA ETIQUETA</string>
+    <string name="error_nome">Informe um nome</string>
+    <string name="delete_diario_title">Excluir sub-diário</string>
+    <string name="delete_diario_message">\"%1$s\" e todos os seus registros de voz (%2$d) serão apagados permanentemente, incluindo os arquivos de áudio.</string>
+    <string name="error_last_diario">Mantenha ao menos um sub-diário no aplicativo.</string>
 
-    <!-- Painel de gravação -->
+    <!-- Tela do sub-diário -->
+    <string name="tab_pages">PÁGINAS</string>
+    <string name="tab_list">LISTA</string>
+    <string name="hint_search">Buscar por título ou nota</string>
+    <string name="page_indicator">Página %1$d de %2$d</string>
+    <string name="page_indicator_none">Sem páginas</string>
+    <string name="empty_diario">Nenhum registro neste sub-diário.\nToque em NOVO REGISTRO DE VOZ para começar.</string>
+    <string name="empty_search">Nenhum registro encontrado.</string>
+    <string name="label_notes">ANOTAÇÕES</string>
+    <string name="hint_note">Escreva uma nota sobre este áudio…</string>
+    <string name="menu_rename">Renomear</string>
+    <string name="menu_share">Compartilhar</string>
+    <string name="menu_delete">Excluir</string>
+    <string name="share_chooser">Compartilhar áudio</string>
+    <string name="share_error">Arquivo de áudio não encontrado.</string>
+
+    <!-- Gravação -->
+    <string name="btn_new">NOVO REGISTRO DE VOZ</string>
     <string name="status_recording">● GRAVANDO</string>
     <string name="status_paused">❚❚ PAUSADO</string>
     <string name="hint_title">Título da anotação (ex.: Ideia para o TCC)</string>
@@ -17,7 +44,7 @@
     <string name="btn_discard">DESCARTAR</string>
     <string name="default_title">Registro %1$s</string>
 
-    <!-- Ações da lista -->
+    <!-- Diálogos -->
     <string name="rename_title">Renomear registro</string>
     <string name="delete_title">Excluir registro</string>
     <string name="delete_message">\"%1$s\" será removido permanentemente do aparelho.</string>
@@ -34,9 +61,15 @@
     <string name="recording_too_short">Gravação muito curta. Tente novamente.</string>
     <string name="playback_error">Não foi possível reproduzir este registro.</string>
     <string name="delete_error">Não foi possível apagar o arquivo de áudio.</string>
+    <string name="save_error">Não foi possível salvar o registro.</string>
 
     <!-- Acessibilidade -->
     <string name="cd_play_pause">Reproduzir ou pausar</string>
     <string name="cd_rename">Renomear</string>
     <string name="cd_delete">Excluir</string>
+    <string name="cd_back">Voltar</string>
+    <string name="cd_favorite">Favoritar</string>
+    <string name="cd_filter_fav">Mostrar apenas favoritos</string>
+    <string name="cd_share">Compartilhar</string>
+    <string name="cd_more">Mais opções</string>
 </resources>

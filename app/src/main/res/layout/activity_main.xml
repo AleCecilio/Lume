@@ -6,7 +6,6 @@
     android:background="@color/chess_background"
     android:orientation="vertical">
 
-    <!-- Top bar -->
     <LinearLayout
         android:id="@+id/topBar"
         android:layout_width="match_parent"
@@ -40,7 +39,6 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="monospace"
-            android:text="@string/notes_many"
             android:textColor="@color/text_secondary"
             android:textSize="13sp" />
     </LinearLayout>
@@ -50,37 +48,19 @@
         android:layout_height="1dp"
         android:background="@color/chess_border" />
 
-    <!-- Lista + estado vazio -->
-    <FrameLayout
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvDiarios"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvAudios"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clipToPadding="false"
-            android:paddingVertical="10dp" />
-
-        <TextView
-            android:id="@+id/tvEmpty"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center"
-            android:padding="32dp"
-            android:text="@string/empty_list"
-            android:textColor="@color/text_secondary"
-            android:textSize="15sp"
-            android:visibility="gone" />
-    </FrameLayout>
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:padding="10dp" />
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:background="@color/chess_border" />
 
-    <!-- Rodapé fixo -->
     <FrameLayout
         android:id="@+id/footer"
         android:layout_width="match_parent"
@@ -99,7 +79,7 @@
             android:gravity="center"
             android:letterSpacing="0.05"
             android:paddingBottom="4dp"
-            android:text="@string/btn_new"
+            android:text="@string/btn_new_diario"
             android:textColor="@color/text_primary"
             android:textSize="16sp"
             android:textStyle="bold" />
