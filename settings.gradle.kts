@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "VoiceLog"
+rootProject.name = "Lume"
 include(":app")

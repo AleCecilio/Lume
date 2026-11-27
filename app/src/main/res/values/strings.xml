@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">VoiceLog</string>
+    <string name="app_name">Lume</string>
 
     <!-- Estante de sub-diários -->
     <string name="cadernos_one">1 sub-diário</string>
