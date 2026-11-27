@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- getExternalFilesDir(Environment.DIRECTORY_MUSIC) = .../Android/data/<pacote>/files/Music -->
+    <external-files-path
+        name="audios_externos"
+        path="Music/" />
+    <!-- Plano B quando o armazenamento externo do app não está disponível -->
+    <files-path
+        name="audios_internos"
+        path="." />
+</paths>
