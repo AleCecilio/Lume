@@ -6,10 +6,6 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 
-/**
- * Registro de voz (uma "página" do diário). Espelha a tabela registros_voz.
- * O áudio em si fica em um arquivo .m4a no armazenamento privado do app.
- */
 public class AudioModel {
 
     private static final String[] MESES_CURTOS = {
@@ -30,10 +26,14 @@ public class AudioModel {
     private String titulo;
     private String anotacao;
     private final String caminhoArquivo;
-    private final String dataHora;   // "yyyy-MM-dd HH:mm:ss"
+    private final String dataHora; // yyyy-MM-dd HH:mm:ss
     private final long duracaoMs;
     private boolean favorito;
-    private final long dataMillis;   // dataHora convertida (calculada uma vez)
+    private final long dataMillis;
+
+    // Preenchidos so na consulta de favoritos
+    private String origemNome;
+    private int origemPagina;
 
     public AudioModel(long id, long diarioId, String titulo, String anotacao,
                       String caminhoArquivo, String dataHora, long duracaoMs, boolean favorito) {
@@ -70,7 +70,22 @@ public class AudioModel {
     public boolean isFavorito() { return favorito; }
     public void setFavorito(boolean favorito) { this.favorito = favorito; }
 
-    /** Data curta para a lista: "25 Nov • 10:30". */
+    public void setOrigem(String nome, int pagina) {
+        this.origemNome = nome;
+        this.origemPagina = pagina;
+    }
+
+    public boolean hasOrigem() { return origemNome != null; }
+    public String getOrigemNome() { return origemNome; }
+    public int getOrigemPagina() { return origemPagina; }
+
+    private Calendar calendar() {
+        Calendar c = Calendar.getInstance();
+        c.setTimeInMillis(dataMillis);
+        return c;
+    }
+
+    // "25 Nov • 10:30"
     public String getDataCurta() {
         Calendar c = calendar();
         return String.format(Locale.US, "%02d %s • %02d:%02d",
@@ -78,7 +93,7 @@ public class AudioModel {
                 c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE));
     }
 
-    /** Cabeçalho de página de diário: "QUARTA-FEIRA, 25 DE NOVEMBRO DE 2026 • 10:30". */
+    // "QUARTA-FEIRA, 25 DE NOVEMBRO DE 2026 • 10:30"
     public String getDataCabecalho() {
         Calendar c = calendar();
         String texto = String.format(Locale.US, "%s, %d de %s de %d • %02d:%02d",
@@ -88,18 +103,12 @@ public class AudioModel {
         return texto.toUpperCase(new Locale("pt", "BR"));
     }
 
-    private Calendar calendar() {
-        Calendar c = Calendar.getInstance();
-        c.setTimeInMillis(dataMillis);
-        return c;
-    }
-
-    /** Converte milissegundos em "mm:ss" (ou "h:mm:ss" para mais de uma hora). */
+    // mm:ss (ou h:mm:ss)
     public static String formatDuration(long millis) {
-        long totalSeconds = millis / 1000;
-        long h = totalSeconds / 3600;
-        long m = (totalSeconds % 3600) / 60;
-        long s = totalSeconds % 60;
+        long total = millis / 1000;
+        long h = total / 3600;
+        long m = (total % 3600) / 60;
+        long s = total % 60;
         if (h > 0) {
             return String.format(Locale.US, "%d:%02d:%02d", h, m, s);
         }

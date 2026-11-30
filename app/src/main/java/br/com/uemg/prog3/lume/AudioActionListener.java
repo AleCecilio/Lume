@@ -1,9 +1,6 @@
 package br.com.uemg.prog3.voicelog;
 
-/**
- * Ações disparadas pelos adapters (lista e páginas). Quem executa de verdade
- * (banco, arquivos, diálogos) é a DiarioActivity.
- */
+// Acoes disparadas pelos adapters; quem executa e a DiarioActivity
 public interface AudioActionListener {
     void onToggleFavorite(AudioModel audio);
 
@@ -13,9 +10,11 @@ public interface AudioActionListener {
 
     void onDelete(AudioModel audio);
 
-    /** Chamado a cada alteração no bloco de notas da página. */
     void onNoteChanged(AudioModel audio, String note);
 
-    /** Abrir este item (posição na lista) como página do diário. */
+    // Abre o item da lista como pagina do caderno
     void onOpenPage(int position);
+
+    // Setas laterais da pagina (-1 anterior, +1 proxima)
+    void onNavigate(int delta);
 }

@@ -26,16 +26,14 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Estante: lista os sub-diários (cadernos) em grade e permite criar, editar
- * (nome, descrição, cor) e excluir. Tocar num caderno abre a DiarioActivity.
- */
+// Estante: capas dos sub-diarios (mais o card virtual de Favoritos)
 public class MainActivity extends AppCompatActivity implements DiarioAdapter.Listener {
 
     private DatabaseHelper db;
     private final List<DiarioModel> diarios = new ArrayList<>();
     private DiarioAdapter adapter;
     private TextView tvCount;
+    private int totalDiariosReais = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -46,7 +44,7 @@ public class MainActivity extends AppCompatActivity implements DiarioAdapter.Lis
         setContentView(R.layout.activity_main);
 
         db = DatabaseHelper.getInstance(this);
-        db.importarLegadoSePreciso(this); // traz os áudios da versão 1, se existirem
+        db.importarLegadoSePreciso(this);
 
         tvCount = findViewById(R.id.tvCount);
         RecyclerView rv = findViewById(R.id.rvDiarios);
@@ -58,7 +56,7 @@ public class MainActivity extends AppCompatActivity implements DiarioAdapter.Lis
         setupInsets();
     }
 
-    /** Recarrega ao voltar de um sub-diário (os contadores podem ter mudado). */
+    // Recarrega ao voltar: contadores e card de Favoritos podem ter mudado
     @Override
     protected void onResume() {
         super.onResume();
@@ -86,15 +84,22 @@ public class MainActivity extends AppCompatActivity implements DiarioAdapter.Lis
 
     private void recarregar() {
         diarios.clear();
-        diarios.addAll(db.listarDiarios());
-        adapter.notifyDataSetChanged();
-        int n = diarios.size();
-        tvCount.setText(n == 1 ? getString(R.string.cadernos_one) : getString(R.string.cadernos_many, n));
-    }
+        List<DiarioModel> reais = db.listarDiarios();
+        totalDiariosReais = reais.size();
 
-    // ------------------------------------------------------------------
-    // Ações da estante
-    // ------------------------------------------------------------------
+        // Card de Favoritos so existe enquanto houver ao menos um favorito
+        int favoritos = db.contarFavoritos();
+        if (favoritos > 0) {
+            diarios.add(DiarioModel.favoritos(favoritos,
+                    getString(R.string.favoritos_nome), getString(R.string.favoritos_desc)));
+        }
+        diarios.addAll(reais);
+        adapter.notifyDataSetChanged();
+
+        tvCount.setText(totalDiariosReais == 1
+                ? getString(R.string.cadernos_one)
+                : getString(R.string.cadernos_many, totalDiariosReais));
+    }
 
     @Override
     public void onOpen(DiarioModel diario) {
@@ -110,7 +115,8 @@ public class MainActivity extends AppCompatActivity implements DiarioAdapter.Lis
 
     @Override
     public void onDelete(DiarioModel diario) {
-        if (diarios.size() <= 1) {
+        // Sempre fica ao menos um diario para receber gravacoes
+        if (totalDiariosReais <= 1) {
             Toast.makeText(this, R.string.error_last_diario, Toast.LENGTH_LONG).show();
             return;
         }
@@ -119,14 +125,14 @@ public class MainActivity extends AppCompatActivity implements DiarioAdapter.Lis
                 .setMessage(getString(R.string.delete_diario_message,
                         diario.getNome(), diario.getTotalRegistros()))
                 .setPositiveButton(R.string.action_delete, (d, w) -> {
-                    db.excluirDiario(diario.getId()); // apaga arquivos + registros + diário
+                    db.excluirDiario(diario.getId());
                     recarregar();
                 })
                 .setNegativeButton(R.string.action_cancel, null)
                 .show();
     }
 
-    /** Diálogo de criar (existente == null) ou editar um sub-diário. */
+    // existente == null cria um novo sub-diario
     private void showDiarioDialog(DiarioModel existente) {
         View view = LayoutInflater.from(this).inflate(R.layout.dialog_diario, null);
         EditText etNome = view.findViewById(R.id.etNome);
@@ -146,12 +152,12 @@ public class MainActivity extends AppCompatActivity implements DiarioAdapter.Lis
                 .setTitle(existente == null ? R.string.dialog_diario_new_title
                         : R.string.dialog_diario_edit_title)
                 .setView(view)
-                .setPositiveButton(R.string.action_save, null) // listener real abaixo
+                .setPositiveButton(R.string.action_save, null)
                 .setNegativeButton(R.string.action_cancel, null)
                 .create();
         dialog.show();
 
-        // Listener próprio para NÃO fechar o diálogo quando o nome está vazio
+        // Listener proprio para nao fechar o dialogo com nome vazio
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String nome = etNome.getText().toString().trim();
             if (nome.isEmpty()) {
@@ -172,12 +178,13 @@ public class MainActivity extends AppCompatActivity implements DiarioAdapter.Lis
         });
     }
 
-    /** Cria as bolinhas de cor; a selecionada ganha um contorno branco. */
+    // Bolinhas de cor; a selecionada ganha contorno branco
     private void montarBolinhasDeCor(LinearLayout row, String[] corEscolhida) {
         row.removeAllViews();
-        int size = Math.round(36 * getResources().getDisplayMetrics().density);
-        int margin = Math.round(10 * getResources().getDisplayMetrics().density);
-        int stroke = Math.round(3 * getResources().getDisplayMetrics().density);
+        float density = getResources().getDisplayMetrics().density;
+        int size = Math.round(36 * density);
+        int margin = Math.round(10 * density);
+        int stroke = Math.round(3 * density);
 
         for (String cor : DiarioModel.CORES) {
             View dot = new View(this);
@@ -194,7 +201,7 @@ public class MainActivity extends AppCompatActivity implements DiarioAdapter.Lis
             dot.setLayoutParams(lp);
             dot.setOnClickListener(v -> {
                 corEscolhida[0] = cor;
-                montarBolinhasDeCor(row, corEscolhida); // redesenha com a nova seleção
+                montarBolinhasDeCor(row, corEscolhida);
             });
             row.addView(dot);
         }

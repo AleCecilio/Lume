@@ -2,6 +2,7 @@ package br.com.uemg.prog3.voicelog;
 
 import android.Manifest;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.media.MediaMetadataRetriever;
@@ -12,8 +13,11 @@ import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
 import android.text.Editable;
+import android.text.InputFilter;
 import android.text.TextWatcher;
-import android.view.LayoutInflater;
+import android.view.HapticFeedbackConstants;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -29,6 +33,7 @@ import androidx.activity.SystemBarStyle;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.PopupMenu;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
@@ -52,40 +57,52 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Um sub-diário aberto. Mostra os registros de voz em dois modos:
- *  - PÁGINAS: ViewPager2 com efeito de virar página, player completo e bloco de notas;
- *  - LISTA: cards rápidos, estilo bloco de notas.
- * Tem busca (título/nota), filtro de favoritos, gravação com pausa e compartilhamento.
- */
+// Sub-diario aberto: modo caderno (ViewPager2) ou lista, busca, ordenacao e gravacao.
+// Com id = ID_FAVORITOS mostra os favoritos de todos os diarios (sem gravar).
 public class DiarioActivity extends AppCompatActivity implements AudioActionListener {
 
     public static final String EXTRA_DIARIO_ID = "diario_id";
+
+    private static final String PREFS = "lume_prefs";
+    private static final String KEY_PAGINAS = "modo_paginas";
+    private static final String KEY_ORDEM = "ordenacao";
     private static final long TIMER_TICK_MS = 200;
+
+    // Ids do menu Exibicao
+    private static final int G_VIEW = 1;
+    private static final int G_SORT = 2;
+    private static final int M_NOTEBOOK = 100;
+    private static final int M_LIST = 101;
+    private static final int M_RECENT = 200;
+    private static final int M_OLDEST = 201;
+    private static final int M_FAV_FIRST = 202;
+    private static final int M_TITLE = 203;
 
     private DatabaseHelper db;
     private DiarioModel diario;
+    private boolean favoritosMode;
     private final List<AudioModel> registros = new ArrayList<>();
 
     private PlayerController player;
     private AudioListAdapter listAdapter;
     private AudioPageAdapter pageAdapter;
     private VoiceRecorder recorder;
+    private SharedPreferences prefs;
 
     private ViewPager2 viewPager;
     private RecyclerView rvList;
+    private View emptyState;
     private TextView tvEmpty;
-    private TextView tvPageIndicator;
-    private TextView tabPages;
-    private TextView tabList;
+    private View searchRow;
     private EditText etSearch;
     private ImageView btnFilterFav;
 
     private boolean modoPaginas = true;
+    private int ordem = DatabaseHelper.ORDEM_RECENTE;
     private boolean somenteFavoritos = false;
     private String busca = "";
 
-    // Painel de gravação
+    // Painel de gravacao
     private BottomSheetDialog sheet;
     private TextView tvTimer;
     private TextView tvStatus;
@@ -122,12 +139,20 @@ public class DiarioActivity extends AppCompatActivity implements AudioActionList
                 SystemBarStyle.dark(Color.TRANSPARENT));
 
         db = DatabaseHelper.getInstance(this);
-        diario = db.buscarDiario(getIntent().getLongExtra(EXTRA_DIARIO_ID, -1));
-        if (diario == null) { // diário não existe mais
+        long id = getIntent().getLongExtra(EXTRA_DIARIO_ID, 0);
+        favoritosMode = id == DiarioModel.ID_FAVORITOS;
+        diario = favoritosMode
+                ? DiarioModel.favoritos(0, getString(R.string.favoritos_nome), "")
+                : db.buscarDiario(id);
+        if (diario == null) {
             finish();
             return;
         }
         setContentView(R.layout.activity_diario);
+
+        prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        modoPaginas = prefs.getBoolean(KEY_PAGINAS, true);
+        ordem = prefs.getInt(KEY_ORDEM, DatabaseHelper.ORDEM_RECENTE);
 
         recorder = new VoiceRecorder(this);
         player = new PlayerController(this);
@@ -139,23 +164,27 @@ public class DiarioActivity extends AppCompatActivity implements AudioActionList
 
         findViewById(R.id.btnNew).setOnClickListener(v -> onNewRecordingClicked());
         findViewById(R.id.ivBack).setOnClickListener(v -> finish());
-        tabPages.setOnClickListener(v -> setModo(true));
-        tabList.setOnClickListener(v -> setModo(false));
+        findViewById(R.id.tvDisplay).setOnClickListener(this::showDisplayMenu);
+        findViewById(R.id.ivSearch).setOnClickListener(v -> toggleSearch());
 
         ((TextView) findViewById(R.id.tvDiarioNome)).setText(diario.getNome());
         findViewById(R.id.colorStrip).setBackgroundColor(diario.getCorInt());
 
-        setModo(true);
+        // Em Favoritos nao ha gravacao nem filtro de favoritos
+        if (favoritosMode) {
+            btnFilterFav.setVisibility(View.GONE);
+        }
+
+        aplicarModo();
         recarregar();
     }
 
     private void bindViews() {
         viewPager = findViewById(R.id.viewPager);
         rvList = findViewById(R.id.rvList);
+        emptyState = findViewById(R.id.emptyState);
         tvEmpty = findViewById(R.id.tvEmpty);
-        tvPageIndicator = findViewById(R.id.tvPageIndicator);
-        tabPages = findViewById(R.id.tabPages);
-        tabList = findViewById(R.id.tabList);
+        searchRow = findViewById(R.id.searchRow);
         etSearch = findViewById(R.id.etSearch);
         btnFilterFav = findViewById(R.id.btnFilterFav);
     }
@@ -176,8 +205,8 @@ public class DiarioActivity extends AppCompatActivity implements AudioActionList
         viewPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
             @Override
             public void onPageSelected(int position) {
-                atualizarIndicador(position);
-                // Virou a página: para o áudio da página anterior
+                viewPager.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+                // Libera o MediaPlayer ao trocar de pagina
                 long tocando = player.getPlayingId();
                 if (tocando != PlayerController.NO_ID && (position >= registros.size()
                         || registros.get(position).getId() != tocando)) {
@@ -186,7 +215,6 @@ public class DiarioActivity extends AppCompatActivity implements AudioActionList
             }
         });
 
-        // Um único player alimenta os dois adapters
         player.setListener(new PlayerController.Listener() {
             @Override
             public void onPlaybackChanged(long audioId) {
@@ -233,6 +261,21 @@ public class DiarioActivity extends AppCompatActivity implements AudioActionList
         });
     }
 
+    private void toggleSearch() {
+        boolean abrir = searchRow.getVisibility() != View.VISIBLE;
+        searchRow.setVisibility(abrir ? View.VISIBLE : View.GONE);
+        if (abrir) {
+            etSearch.requestFocus();
+            WindowCompat.getInsetsController(getWindow(), etSearch).show(WindowInsetsCompat.Type.ime());
+        } else {
+            // Fechar a busca limpa texto e filtro
+            somenteFavoritos = false;
+            atualizarIconeFiltro();
+            etSearch.setText("");
+            hideKeyboard();
+        }
+    }
+
     private void atualizarIconeFiltro() {
         btnFilterFav.setImageResource(somenteFavoritos ? R.drawable.ic_star : R.drawable.ic_star_outline);
         btnFilterFav.setColorFilter(ContextCompat.getColor(this,
@@ -247,7 +290,7 @@ public class DiarioActivity extends AppCompatActivity implements AudioActionList
         }
     }
 
-    /** Insets das barras do sistema + teclado (o rodapé some enquanto o teclado está aberto). */
+    // Em Favoritos o rodape de gravacao some; sem ele o root assume o inset da barra de navegacao
     private void setupInsets() {
         View root = findViewById(R.id.main);
         View topBar = findViewById(R.id.topBar);
@@ -263,67 +306,128 @@ public class DiarioActivity extends AppCompatActivity implements AudioActionList
 
             topBar.setPadding(topBar.getPaddingLeft(), topBase + bars.top,
                     topBar.getPaddingRight(), topBar.getPaddingBottom());
-            footer.setVisibility(imeVisible ? View.GONE : View.VISIBLE);
+            footer.setVisibility(imeVisible || favoritosMode ? View.GONE : View.VISIBLE);
             footer.setPadding(footer.getPaddingLeft(), footer.getPaddingTop(),
                     footer.getPaddingRight(), footerBase + bars.bottom);
-            v.setPadding(bars.left, 0, bars.right, imeVisible ? ime.bottom : 0);
+
+            int bottom = imeVisible ? ime.bottom : (favoritosMode ? bars.bottom : 0);
+            v.setPadding(bars.left, 0, bars.right, bottom);
             return insets;
         });
     }
 
-    // ------------------------------------------------------------------
-    // Dados e estado da tela
-    // ------------------------------------------------------------------
+    // ---------------- exibicao: modo e ordenacao ----------------
 
-    /** Relê os registros do SQLite aplicando busca e filtro, e atualiza as duas visões. */
-    private void recarregar() {
-        registros.clear();
-        registros.addAll(db.listarRegistros(diario.getId(), busca, somenteFavoritos));
-        listAdapter.notifyDataSetChanged();
-        pageAdapter.notifyDataSetChanged();
+    private void showDisplayMenu(View anchor) {
+        PopupMenu menu = new PopupMenu(this, anchor);
+        Menu m = menu.getMenu();
 
-        boolean vazio = registros.isEmpty();
-        boolean filtrando = !busca.isEmpty() || somenteFavoritos;
-        tvEmpty.setText(filtrando ? R.string.empty_search : R.string.empty_diario);
-        tvEmpty.setVisibility(vazio ? View.VISIBLE : View.GONE);
-        atualizarIndicador(viewPager.getCurrentItem());
+        m.add(0, 0, 0, R.string.menu_view_header).setEnabled(false);
+        MenuItem caderno = m.add(G_VIEW, M_NOTEBOOK, 1, R.string.view_notebook);
+        MenuItem lista = m.add(G_VIEW, M_LIST, 2, R.string.view_list);
+        m.setGroupCheckable(G_VIEW, true, true);
+        caderno.setChecked(modoPaginas);
+        lista.setChecked(!modoPaginas);
+
+        m.add(0, 0, 3, R.string.menu_sort_header).setEnabled(false);
+        MenuItem recente = m.add(G_SORT, M_RECENT, 4, R.string.sort_recent);
+        MenuItem antiga = m.add(G_SORT, M_OLDEST, 5, R.string.sort_oldest);
+        MenuItem favoritos = m.add(G_SORT, M_FAV_FIRST, 6, R.string.sort_fav_first);
+        MenuItem titulo = m.add(G_SORT, M_TITLE, 7, R.string.sort_title);
+        m.setGroupCheckable(G_SORT, true, true);
+        recente.setChecked(ordem == DatabaseHelper.ORDEM_RECENTE);
+        antiga.setChecked(ordem == DatabaseHelper.ORDEM_ANTIGA);
+        favoritos.setChecked(ordem == DatabaseHelper.ORDEM_FAVORITOS);
+        titulo.setChecked(ordem == DatabaseHelper.ORDEM_TITULO);
+
+        menu.setOnMenuItemClickListener(item -> {
+            switch (item.getItemId()) {
+                case M_NOTEBOOK:
+                    modoPaginas = true;
+                    salvarExibicao();
+                    aplicarModo();
+                    return true;
+                case M_LIST:
+                    modoPaginas = false;
+                    salvarExibicao();
+                    aplicarModo();
+                    return true;
+                case M_RECENT:
+                    mudarOrdem(DatabaseHelper.ORDEM_RECENTE);
+                    return true;
+                case M_OLDEST:
+                    mudarOrdem(DatabaseHelper.ORDEM_ANTIGA);
+                    return true;
+                case M_FAV_FIRST:
+                    mudarOrdem(DatabaseHelper.ORDEM_FAVORITOS);
+                    return true;
+                case M_TITLE:
+                    mudarOrdem(DatabaseHelper.ORDEM_TITULO);
+                    return true;
+                default:
+                    return false;
+            }
+        });
+        menu.show();
     }
 
-    private void atualizarIndicador(int position) {
-        if (registros.isEmpty()) {
-            tvPageIndicator.setText(R.string.page_indicator_none);
-        } else {
-            int p = Math.min(position, registros.size() - 1);
-            tvPageIndicator.setText(getString(R.string.page_indicator, p + 1, registros.size()));
-        }
+    private void mudarOrdem(int novaOrdem) {
+        ordem = novaOrdem;
+        salvarExibicao();
+        recarregar();
+        viewPager.setCurrentItem(0, false);
+        rvList.scrollToPosition(0);
     }
 
-    private void setModo(boolean paginas) {
-        modoPaginas = paginas;
-        viewPager.setVisibility(paginas ? View.VISIBLE : View.GONE);
-        rvList.setVisibility(paginas ? View.GONE : View.VISIBLE);
-        tvPageIndicator.setVisibility(paginas ? View.VISIBLE : View.INVISIBLE);
-        estilizarTab(tabPages, paginas);
-        estilizarTab(tabList, !paginas);
+    private void salvarExibicao() {
+        prefs.edit().putBoolean(KEY_PAGINAS, modoPaginas).putInt(KEY_ORDEM, ordem).apply();
+    }
+
+    private void aplicarModo() {
+        viewPager.setVisibility(modoPaginas ? View.VISIBLE : View.GONE);
+        rvList.setVisibility(modoPaginas ? View.GONE : View.VISIBLE);
         hideKeyboard();
     }
 
-    private void estilizarTab(TextView tab, boolean selecionada) {
-        tab.setBackgroundResource(selecionada ? R.drawable.bg_segment_on : 0);
-        tab.setTextColor(ContextCompat.getColor(this,
-                selecionada ? R.color.text_primary : R.color.text_secondary));
+    // ---------------- dados ----------------
+
+    private void recarregar() {
+        registros.clear();
+        if (favoritosMode) {
+            registros.addAll(db.listarFavoritos(busca, ordem));
+        } else {
+            registros.addAll(db.listarRegistros(diario.getId(), busca, somenteFavoritos, ordem));
+        }
+        listAdapter.notifyDataSetChanged();
+        pageAdapter.notifyDataSetChanged();
+
+        boolean filtrando = !busca.isEmpty() || somenteFavoritos;
+        if (filtrando) {
+            tvEmpty.setText(R.string.empty_search);
+        } else {
+            tvEmpty.setText(favoritosMode ? R.string.empty_favoritos : R.string.empty_diario);
+        }
+        emptyState.setVisibility(registros.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
-    // ------------------------------------------------------------------
-    // Ações dos registros (AudioActionListener)
-    // ------------------------------------------------------------------
+    private int posicaoDoRegistro(long id) {
+        for (int i = 0; i < registros.size(); i++) {
+            if (registros.get(i).getId() == id) {
+                return i;
+            }
+        }
+        return 0;
+    }
+
+    // ---------------- acoes dos registros ----------------
 
     @Override
     public void onToggleFavorite(AudioModel audio) {
         audio.setFavorito(!audio.isFavorito());
         db.atualizarFavorito(audio.getId(), audio.isFavorito());
-        if (somenteFavoritos && !audio.isFavorito()) {
-            recarregar(); // saiu do filtro de favoritos
+        // Em Favoritos (ou com filtro ativo) o item sai da lista ao desfavoritar
+        if (favoritosMode || (somenteFavoritos && !audio.isFavorito())) {
+            recarregar();
         } else {
             listAdapter.notifyAudioChanged(audio.getId());
             pageAdapter.notifyAudioChanged(audio.getId());
@@ -334,13 +438,14 @@ public class DiarioActivity extends AppCompatActivity implements AudioActionList
     public void onRename(AudioModel audio) {
         EditText input = new EditText(this);
         input.setSingleLine(true);
-        input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(60)});
+        input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(60)});
         input.setText(audio.getTitulo());
         input.setSelectAllOnFocus(true);
 
+        float density = getResources().getDisplayMetrics().density;
         FrameLayout container = new FrameLayout(this);
-        int pad = Math.round(24 * getResources().getDisplayMetrics().density);
-        container.setPadding(pad, Math.round(8 * getResources().getDisplayMetrics().density), pad, 0);
+        container.setPadding(Math.round(24 * density), Math.round(8 * density),
+                Math.round(24 * density), 0);
         container.addView(input);
 
         new MaterialAlertDialogBuilder(this)
@@ -365,9 +470,9 @@ public class DiarioActivity extends AppCompatActivity implements AudioActionList
                 .setMessage(getString(R.string.delete_message, audio.getTitulo()))
                 .setPositiveButton(R.string.action_delete, (d, w) -> {
                     if (player.getPlayingId() == audio.getId()) {
-                        player.stop(); // libera o arquivo antes de apagar
+                        player.stop(); // solta o arquivo antes de apagar
                     }
-                    db.excluirRegistro(audio); // arquivo .m4a + linha do SQLite
+                    db.excluirRegistro(audio);
                     recarregar();
                 })
                 .setNegativeButton(R.string.action_cancel, null)
@@ -382,12 +487,21 @@ public class DiarioActivity extends AppCompatActivity implements AudioActionList
 
     @Override
     public void onOpenPage(int position) {
-        setModo(true);
+        modoPaginas = true;
+        salvarExibicao();
+        aplicarModo();
         viewPager.setCurrentItem(position, false);
-        atualizarIndicador(position);
     }
 
-    /** Envia o .m4a por qualquer app (WhatsApp, e-mail, Drive...) via FileProvider. */
+    @Override
+    public void onNavigate(int delta) {
+        int destino = viewPager.getCurrentItem() + delta;
+        if (destino >= 0 && destino < registros.size()) {
+            viewPager.setCurrentItem(destino, true);
+        }
+    }
+
+    // Compartilha o .m4a via FileProvider (evita FileUriExposedException)
     @Override
     public void onShare(AudioModel audio) {
         File file = new File(audio.getCaminhoArquivo());
@@ -404,9 +518,7 @@ public class DiarioActivity extends AppCompatActivity implements AudioActionList
         startActivity(Intent.createChooser(send, getString(R.string.share_chooser)));
     }
 
-    // ------------------------------------------------------------------
-    // Permissão do microfone
-    // ------------------------------------------------------------------
+    // ---------------- permissao do microfone ----------------
 
     private void onNewRecordingClicked() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
@@ -418,6 +530,7 @@ public class DiarioActivity extends AppCompatActivity implements AudioActionList
     }
 
     private void handlePermissionDenied() {
+        // Sem rationale = negado permanentemente, so resolve nas configuracoes
         if (!ActivityCompat.shouldShowRequestPermissionRationale(this, Manifest.permission.RECORD_AUDIO)) {
             new MaterialAlertDialogBuilder(this)
                     .setTitle(R.string.permission_settings_title)
@@ -432,13 +545,12 @@ public class DiarioActivity extends AppCompatActivity implements AudioActionList
         }
     }
 
-    // ------------------------------------------------------------------
-    // Painel de gravação
-    // ------------------------------------------------------------------
+    // ---------------- gravacao ----------------
 
     private void openRecorderSheet() {
-        player.stop(); // o microfone não deve captar o áudio que está tocando
+        player.stop();
 
+        // Armazenamento privado do app: dispensa permissao de storage
         File dir = getExternalFilesDir(Environment.DIRECTORY_MUSIC);
         if (dir == null) {
             dir = getFilesDir();
@@ -506,7 +618,7 @@ public class DiarioActivity extends AppCompatActivity implements AudioActionList
             return;
         }
         long elapsed = recorder.getElapsedMillis();
-        String typed = etTitle.getText().toString().trim();
+        String digitado = etTitle.getText().toString().trim();
         timerHandler.removeCallbacks(timerRunnable);
 
         File file = recorder.stop();
@@ -518,10 +630,11 @@ public class DiarioActivity extends AppCompatActivity implements AudioActionList
         }
 
         long duracao = readDuration(file, elapsed);
-        String titulo = typed.isEmpty()
+        // Titulo vazio vira "Registro dd/MM/yyyy HH:mm"
+        String titulo = digitado.isEmpty()
                 ? getString(R.string.default_title,
                 new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(new Date()))
-                : typed;
+                : digitado;
 
         AudioModel novo = new AudioModel(0, diario.getId(), titulo, "",
                 file.getAbsolutePath(), DatabaseHelper.agora(), duracao, false);
@@ -533,14 +646,15 @@ public class DiarioActivity extends AppCompatActivity implements AudioActionList
             return;
         }
 
-        // Limpa filtros para o novo registro aparecer na primeira página
+        // Limpa filtros para o novo registro aparecer e vai ate ele
         somenteFavoritos = false;
         atualizarIconeFiltro();
         busca = "";
-        etSearch.setText(""); // dispara recarregar() pelo TextWatcher
+        etSearch.setText("");
         recarregar();
-        viewPager.setCurrentItem(0, false);
-        rvList.scrollToPosition(0);
+        int posicao = posicaoDoRegistro(novoId);
+        viewPager.setCurrentItem(posicao, false);
+        rvList.scrollToPosition(posicao);
     }
 
     private void discardRecording() {
@@ -549,7 +663,7 @@ public class DiarioActivity extends AppCompatActivity implements AudioActionList
         dismissSheet();
     }
 
-    /** Lê a duração real do arquivo; usa o cronômetro como plano B. */
+    // Duracao real do arquivo; se falhar usa o cronometro
     private long readDuration(File file, long fallbackMillis) {
         MediaMetadataRetriever retriever = new MediaMetadataRetriever();
         try {
@@ -559,12 +673,10 @@ public class DiarioActivity extends AppCompatActivity implements AudioActionList
                 return Long.parseLong(value);
             }
         } catch (RuntimeException ignored) {
-            // usa o fallback
         } finally {
             try {
                 retriever.release();
             } catch (Exception ignored) {
-                // em alguns SDKs release() declara IOException
             }
         }
         return fallbackMillis;
@@ -581,9 +693,7 @@ public class DiarioActivity extends AppCompatActivity implements AudioActionList
         etTitle = null;
     }
 
-    // ------------------------------------------------------------------
-    // Ciclo de vida
-    // ------------------------------------------------------------------
+    // ---------------- ciclo de vida ----------------
 
     @Override
     protected void onStop() {
@@ -591,7 +701,7 @@ public class DiarioActivity extends AppCompatActivity implements AudioActionList
         if (player != null) {
             player.stop();
         }
-        // Em segundo plano o Android silencia o microfone: pausa a gravação
+        // Em segundo plano o microfone e silenciado, entao pausa a gravacao
         if (recorder != null && recorder.isRecording() && !recorder.isPaused()) {
             togglePause();
         }

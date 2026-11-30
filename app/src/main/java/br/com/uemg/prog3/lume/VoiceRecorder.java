@@ -8,10 +8,6 @@ import android.os.SystemClock;
 import java.io.File;
 import java.io.IOException;
 
-/**
- * Encapsula o MediaRecorder: iniciar, pausar/retomar, parar e cancelar,
- * além do cronômetro (descontando o tempo em pausa).
- */
 public class VoiceRecorder {
 
     private final Context context;
@@ -29,11 +25,12 @@ public class VoiceRecorder {
     public boolean isRecording() { return recording; }
     public boolean isPaused() { return paused; }
 
+    // Tempo gravado, sem contar as pausas
     public long getElapsedMillis() {
         return elapsedBeforePause + (paused ? 0 : SystemClock.elapsedRealtime() - segmentStart);
     }
 
-    /** Cria o MediaRecorder sem usar o construtor depreciado no Android 12+. */
+    // Construtor sem Context esta deprecated a partir do Android 12
     @SuppressWarnings("deprecation")
     private MediaRecorder create() {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
@@ -41,7 +38,6 @@ public class VoiceRecorder {
                 : new MediaRecorder();
     }
 
-    /** Começa a gravar em "output". Retorna false se algo falhar. */
     public boolean start(File output) {
         file = output;
         try {
@@ -66,7 +62,6 @@ public class VoiceRecorder {
         return true;
     }
 
-    /** Alterna entre pausar e retomar. Retorna false se não foi possível. */
     public boolean togglePause() {
         if (!recording) {
             return false;
@@ -87,7 +82,7 @@ public class VoiceRecorder {
         return true;
     }
 
-    /** Finaliza a gravação. Retorna o arquivo pronto, ou null se ficou curta demais. */
+    // Devolve o arquivo pronto ou null se a gravacao ficou curta demais
     public File stop() {
         if (!recording) {
             return null;
@@ -97,7 +92,7 @@ public class VoiceRecorder {
         try {
             recorder.stop();
         } catch (RuntimeException e) {
-            ok = false; // stop() falha quando a gravação é muito curta
+            ok = false; // stop() lanca excecao em gravacao muito curta
         }
         release();
         File result = file;
@@ -112,14 +107,12 @@ public class VoiceRecorder {
         return result;
     }
 
-    /** Aborta a gravação e apaga o arquivo parcial. */
     public void cancel() {
         recording = false;
         if (recorder != null) {
             try {
                 recorder.stop();
             } catch (RuntimeException ignored) {
-                // gravação curta demais: nada a aproveitar
             }
         }
         release();

@@ -1,9 +1,11 @@
 package br.com.uemg.prog3.voicelog;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -11,7 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
 
-/** Adapter da estante: um card por sub-diário (caderno). */
+// Capas de caderno da estante
 public class DiarioAdapter extends RecyclerView.Adapter<DiarioAdapter.DiarioViewHolder> {
 
     public interface Listener {
@@ -42,7 +44,8 @@ public class DiarioAdapter extends RecyclerView.Adapter<DiarioAdapter.DiarioView
         DiarioModel d = diarios.get(position);
         Context ctx = h.itemView.getContext();
 
-        h.viewTag.setBackgroundColor(d.getCorInt());
+        // A cor do caderno tinge a capa de couro
+        h.viewTint.setBackgroundTintList(ColorStateList.valueOf(d.getCorInt()));
         h.tvNome.setText(d.getNome());
 
         String desc = d.getDescricao();
@@ -54,6 +57,12 @@ public class DiarioAdapter extends RecyclerView.Adapter<DiarioAdapter.DiarioView
         h.tvTotal.setText(total == 1
                 ? ctx.getString(R.string.registros_one)
                 : ctx.getString(R.string.registros_many, total));
+
+        // Favoritos e virtual: sem editar/excluir e com estrela na capa
+        int acoes = d.isFavoritos() ? View.GONE : View.VISIBLE;
+        h.ivEdit.setVisibility(acoes);
+        h.ivDelete.setVisibility(acoes);
+        h.ivEmblem.setImageResource(d.isFavoritos() ? R.drawable.ic_star : R.drawable.ic_book);
     }
 
     @Override
@@ -62,27 +71,33 @@ public class DiarioAdapter extends RecyclerView.Adapter<DiarioAdapter.DiarioView
     }
 
     class DiarioViewHolder extends RecyclerView.ViewHolder {
-        final View viewTag;
+        final View viewTint;
+        final ImageView ivEmblem;
         final TextView tvNome;
         final TextView tvDescricao;
         final TextView tvTotal;
+        final View ivEdit;
+        final View ivDelete;
 
         DiarioViewHolder(@NonNull View itemView) {
             super(itemView);
-            viewTag = itemView.findViewById(R.id.viewTag);
+            viewTint = itemView.findViewById(R.id.viewTint);
+            ivEmblem = itemView.findViewById(R.id.ivEmblem);
             tvNome = itemView.findViewById(R.id.tvNome);
             tvDescricao = itemView.findViewById(R.id.tvDescricao);
             tvTotal = itemView.findViewById(R.id.tvTotal);
+            ivEdit = itemView.findViewById(R.id.ivEdit);
+            ivDelete = itemView.findViewById(R.id.ivDelete);
 
             itemView.setOnClickListener(v -> {
                 int pos = getBindingAdapterPosition();
                 if (pos != RecyclerView.NO_POSITION) listener.onOpen(diarios.get(pos));
             });
-            itemView.findViewById(R.id.ivEdit).setOnClickListener(v -> {
+            ivEdit.setOnClickListener(v -> {
                 int pos = getBindingAdapterPosition();
                 if (pos != RecyclerView.NO_POSITION) listener.onEdit(diarios.get(pos));
             });
-            itemView.findViewById(R.id.ivDelete).setOnClickListener(v -> {
+            ivDelete.setOnClickListener(v -> {
                 int pos = getBindingAdapterPosition();
                 if (pos != RecyclerView.NO_POSITION) listener.onDelete(diarios.get(pos));
             });

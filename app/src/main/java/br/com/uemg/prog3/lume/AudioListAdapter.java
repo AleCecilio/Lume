@@ -5,20 +5,17 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
-import android.widget.PopupMenu;
 import android.widget.SeekBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.widget.PopupMenu;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
 
-/**
- * Modo LISTA (bloco de notas): um card por registro, com play, SeekBar,
- * favorito e menu (renomear / compartilhar / excluir).
- */
+// Modo lista
 public class AudioListAdapter extends RecyclerView.Adapter<AudioListAdapter.AudioViewHolder>
         implements PlayerController.Listener {
 
@@ -57,7 +54,11 @@ public class AudioListAdapter extends RecyclerView.Adapter<AudioListAdapter.Audi
 
         h.boundId = audio.getId();
         h.tvTitle.setText(audio.getTitulo());
-        h.tvDate.setText(audio.getDataCurta());
+        // Em Favoritos a data vem acompanhada do diario de origem
+        h.tvDate.setText(audio.hasOrigem()
+                ? context.getString(R.string.list_origin, audio.getDataCurta(),
+                audio.getOrigemNome(), audio.getOrigemPagina())
+                : audio.getDataCurta());
         h.tvDuration.setText(AudioModel.formatDuration(audio.getDuracaoMs()));
 
         h.btnPlay.setSelected(playing);
@@ -88,8 +89,6 @@ public class AudioListAdapter extends RecyclerView.Adapter<AudioListAdapter.Audi
         return audios.size();
     }
 
-    // --- Atualizações vindas do PlayerController ---
-
     @Override
     public void onPlaybackChanged(long audioId) {
         notifyAudioChanged(audioId);
@@ -102,7 +101,6 @@ public class AudioListAdapter extends RecyclerView.Adapter<AudioListAdapter.Audi
         }
     }
 
-    /** Redesenha apenas o item deste registro. */
     public void notifyAudioChanged(long audioId) {
         for (int i = 0; i < audios.size(); i++) {
             if (audios.get(i).getId() == audioId) {
@@ -133,17 +131,14 @@ public class AudioListAdapter extends RecyclerView.Adapter<AudioListAdapter.Audi
             seekBar = itemView.findViewById(R.id.sbProgress);
             ImageView ivMore = itemView.findViewById(R.id.ivMore);
 
-            // Toque no card: abre este registro como página do diário
             itemView.setOnClickListener(v -> {
                 int pos = getBindingAdapterPosition();
                 if (pos != RecyclerView.NO_POSITION) actions.onOpenPage(pos);
             });
-
             btnPlay.setOnClickListener(v -> {
                 int pos = getBindingAdapterPosition();
                 if (pos != RecyclerView.NO_POSITION) player.toggle(audios.get(pos));
             });
-
             ivFav.setOnClickListener(v -> {
                 int pos = getBindingAdapterPosition();
                 if (pos != RecyclerView.NO_POSITION) actions.onToggleFavorite(audios.get(pos));
@@ -181,7 +176,7 @@ public class AudioListAdapter extends RecyclerView.Adapter<AudioListAdapter.Audi
                     if (!fromUser) return;
                     int pos = getBindingAdapterPosition();
                     if (pos == RecyclerView.NO_POSITION) return;
-                    // Só dá para avançar o registro que está carregado no player
+                    // So avanca o audio que esta carregado no player
                     if (player.isLoaded(audios.get(pos).getId())) {
                         player.seekTo(progress);
                     } else {

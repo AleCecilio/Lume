@@ -9,18 +9,12 @@ import android.widget.Toast;
 
 import java.io.IOException;
 
-/**
- * Controla a ÚNICA instância de MediaPlayer do app, compartilhada pela
- * lista e pelas páginas do diário. Avisa quem estiver ouvindo (adapters)
- * quando o estado muda e a cada 200 ms enquanto toca (para a SeekBar).
- */
+// Unico MediaPlayer do app, usado pela lista e pelas paginas
 public class PlayerController {
 
     public interface Listener {
-        /** Play/pause/stop mudou para este registro: redesenhe o item. */
         void onPlaybackChanged(long audioId);
 
-        /** Posição atual (ms) do registro que está tocando. */
         void onPlaybackProgress(long audioId, int positionMs);
     }
 
@@ -33,6 +27,7 @@ public class PlayerController {
     private MediaPlayer player;
     private long playingId = NO_ID;
 
+    // Avisa a posicao a cada 200 ms enquanto toca
     private final Runnable ticker = new Runnable() {
         @Override
         public void run() {
@@ -57,7 +52,7 @@ public class PlayerController {
         return playingId;
     }
 
-    /** Este registro está carregado no player (tocando OU pausado)? */
+    // Carregado no player (tocando ou pausado)
     public boolean isLoaded(long id) {
         return player != null && playingId == id;
     }
@@ -70,7 +65,6 @@ public class PlayerController {
         return player != null ? player.getCurrentPosition() : 0;
     }
 
-    /** Toca/pausa o registro. Se for outro registro, troca o player. */
     public void toggle(AudioModel audio) {
         if (isLoaded(audio.getId())) {
             if (player.isPlaying()) {
@@ -84,6 +78,7 @@ public class PlayerController {
             return;
         }
 
+        // Outro audio: libera o player anterior antes de criar o novo
         stop();
         try {
             player = new MediaPlayer();
@@ -92,7 +87,7 @@ public class PlayerController {
                     .setUsage(AudioAttributes.USAGE_MEDIA)
                     .build());
             player.setDataSource(audio.getCaminhoArquivo());
-            player.prepare(); // arquivo local e curto: prepare síncrono basta
+            player.prepare();
             player.setOnCompletionListener(mp -> stop());
             player.start();
             playingId = audio.getId();
@@ -110,7 +105,6 @@ public class PlayerController {
         }
     }
 
-    /** Para e libera o player (também chamado em onStop/onDestroy). */
     public void stop() {
         long previous = playingId;
         release();

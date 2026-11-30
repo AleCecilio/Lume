@@ -17,10 +17,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
 
-/**
- * Modo PÁGINAS: cada registro é uma página de diário com cabeçalho de data,
- * título, player completo (play, SeekBar, tempo decorrido/total) e bloco de notas.
- */
+// Modo caderno: uma pagina por registro (ViewPager2)
 public class AudioPageAdapter extends RecyclerView.Adapter<AudioPageAdapter.PageViewHolder>
         implements PlayerController.Listener {
 
@@ -55,11 +52,19 @@ public class AudioPageAdapter extends RecyclerView.Adapter<AudioPageAdapter.Page
 
         h.boundId = audio.getId();
         h.tvPageDate.setText(audio.getDataCabecalho());
+        h.tvPageIndicator.setText(context.getString(R.string.page_indicator, position + 1, audios.size()));
         h.tvPageTitle.setText(audio.getTitulo());
+
+        // Endereco de origem aparece so quando o registro vem do diario Favoritos
+        h.tvOrigem.setVisibility(audio.hasOrigem() ? View.VISIBLE : View.GONE);
+        if (audio.hasOrigem()) {
+            h.tvOrigem.setText(context.getString(R.string.page_origin,
+                    audio.getOrigemNome(), audio.getOrigemPagina()));
+        }
 
         h.ivFav.setImageResource(audio.isFavorito() ? R.drawable.ic_star : R.drawable.ic_star_outline);
         h.ivFav.setColorFilter(ContextCompat.getColor(context,
-                audio.isFavorito() ? R.color.chess_amber : R.color.text_secondary));
+                audio.isFavorito() ? R.color.lume_gold_matte : R.color.ink_soft));
 
         h.btnPlay.setSelected(playing);
         h.ivPlay.setImageResource(playing ? R.drawable.ic_pause : R.drawable.ic_play);
@@ -70,7 +75,11 @@ public class AudioPageAdapter extends RecyclerView.Adapter<AudioPageAdapter.Page
         h.tvElapsed.setText(AudioModel.formatDuration(pos));
         h.tvTotal.setText(AudioModel.formatDuration(audio.getDuracaoMs()));
 
-        // "binding" evita que o setText abaixo seja gravado como se o usuário tivesse digitado
+        // setas so onde existe pagina para ir
+        h.ivPrev.setVisibility(position > 0 ? View.VISIBLE : View.INVISIBLE);
+        h.ivNext.setVisibility(position < audios.size() - 1 ? View.VISIBLE : View.INVISIBLE);
+
+        // binding evita gravar no banco o setText feito aqui
         h.binding = true;
         h.etNote.setText(audio.getAnotacao());
         h.binding = false;
@@ -106,7 +115,6 @@ public class AudioPageAdapter extends RecyclerView.Adapter<AudioPageAdapter.Page
         }
     }
 
-    /** Redesenha apenas a página deste registro. */
     public void notifyAudioChanged(long audioId) {
         for (int i = 0; i < audios.size(); i++) {
             if (audios.get(i).getId() == audioId) {
@@ -118,6 +126,8 @@ public class AudioPageAdapter extends RecyclerView.Adapter<AudioPageAdapter.Page
 
     class PageViewHolder extends RecyclerView.ViewHolder {
         final TextView tvPageDate;
+        final TextView tvPageIndicator;
+        final TextView tvOrigem;
         final TextView tvPageTitle;
         final ImageView ivFav;
         final View btnPlay;
@@ -126,12 +136,16 @@ public class AudioPageAdapter extends RecyclerView.Adapter<AudioPageAdapter.Page
         final TextView tvElapsed;
         final TextView tvTotal;
         final EditText etNote;
+        final View ivPrev;
+        final View ivNext;
         long boundId = -1;
         boolean binding = false;
 
         PageViewHolder(@NonNull View itemView) {
             super(itemView);
             tvPageDate = itemView.findViewById(R.id.tvPageDate);
+            tvPageIndicator = itemView.findViewById(R.id.tvPageIndicator);
+            tvOrigem = itemView.findViewById(R.id.tvOrigem);
             tvPageTitle = itemView.findViewById(R.id.tvPageTitle);
             ivFav = itemView.findViewById(R.id.ivFav);
             btnPlay = itemView.findViewById(R.id.btnPlay);
@@ -140,6 +154,8 @@ public class AudioPageAdapter extends RecyclerView.Adapter<AudioPageAdapter.Page
             tvElapsed = itemView.findViewById(R.id.tvElapsed);
             tvTotal = itemView.findViewById(R.id.tvTotal);
             etNote = itemView.findViewById(R.id.etNote);
+            ivPrev = itemView.findViewById(R.id.ivPrev);
+            ivNext = itemView.findViewById(R.id.ivNext);
 
             btnPlay.setOnClickListener(v -> {
                 int pos = getBindingAdapterPosition();
@@ -161,8 +177,10 @@ public class AudioPageAdapter extends RecyclerView.Adapter<AudioPageAdapter.Page
                 int pos = getBindingAdapterPosition();
                 if (pos != RecyclerView.NO_POSITION) actions.onDelete(audios.get(pos));
             });
+            ivPrev.setOnClickListener(v -> actions.onNavigate(-1));
+            ivNext.setOnClickListener(v -> actions.onNavigate(1));
 
-            // Salva a nota a cada alteração (SQLite local: custo desprezível)
+            // Salva anotacao automaticamente ao digitar
             etNote.addTextChangedListener(new TextWatcher() {
                 @Override
                 public void beforeTextChanged(CharSequence s, int start, int count, int after) {

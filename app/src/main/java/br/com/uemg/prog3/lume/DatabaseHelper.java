@@ -18,16 +18,6 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Camada de dados SQLite nativa (padrão clássico de aula: SQLiteOpenHelper).
- *
- * Tabelas:
- *  - diarios        : sub-diários / cadernos
- *  - registros_voz  : áudios (páginas), ligados a um diário por diario_id
- *
- * Ao excluir um diário, os registros caem em cascata (ON DELETE CASCADE) e os
- * arquivos .m4a são apagados por código (o SQLite não apaga arquivos).
- */
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DB_NAME = "voicelog.db";
@@ -36,9 +26,18 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String T_DIARIOS = "diarios";
     private static final String T_REGISTROS = "registros_voz";
 
+    // Ordenacoes da tela do diario
+    public static final int ORDEM_RECENTE = 0;
+    public static final int ORDEM_ANTIGA = 1;
+    public static final int ORDEM_FAVORITOS = 2;
+    public static final int ORDEM_TITULO = 3;
+
+    // Colunas lidas por listarRegistros/listarFavoritos (alias r)
+    private static final String COLUNAS = "r.id, r.diario_id, r.titulo, r.anotacao_texto, "
+            + "r.caminho_arquivo, r.data_hora, r.duracao_ms, r.favorito";
+
     private static DatabaseHelper instance;
 
-    /** Uma única instância para o app todo (evita conexões duplicadas). */
     public static synchronized DatabaseHelper getInstance(Context context) {
         if (instance == null) {
             instance = new DatabaseHelper(context.getApplicationContext());
@@ -50,7 +49,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         super(context, DB_NAME, null, DB_VERSION);
     }
 
-    /** Ativa as chaves estrangeiras (desligadas por padrão no SQLite). */
+    // Liga as chaves estrangeiras (vem desligado no SQLite)
     @Override
     public void onConfigure(SQLiteDatabase db) {
         super.onConfigure(db);
@@ -78,7 +77,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + "FOREIGN KEY (diario_id) REFERENCES " + T_DIARIOS + "(id) ON DELETE CASCADE)");
         db.execSQL("CREATE INDEX idx_registros_diario ON " + T_REGISTROS + "(diario_id)");
 
-        // Sub-diário padrão: o app já abre funcional e nenhum registro fica órfão
+        // Diario padrao para o app abrir ja utilizavel
         ContentValues cv = new ContentValues();
         cv.put("nome", "Diário Geral");
         cv.put("descricao", "Seus registros de voz do dia a dia");
@@ -87,7 +86,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.insert(T_DIARIOS, null, cv);
     }
 
-    /** Versão didática: recria as tabelas. (Em produção, migraria os dados.) */
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         db.execSQL("DROP TABLE IF EXISTS " + T_REGISTROS);
@@ -95,14 +93,11 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         onCreate(db);
     }
 
-    /** Data/hora atual no formato guardado no banco. */
     public static String agora() {
         return new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date());
     }
 
-    // ==================================================================
-    // DIÁRIOS
-    // ==================================================================
+    // ---------------- diarios ----------------
 
     public long inserirDiario(String nome, String descricao, String cor) {
         ContentValues cv = new ContentValues();
@@ -121,7 +116,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         getWritableDatabase().update(T_DIARIOS, cv, "id = ?", new String[]{String.valueOf(d.getId())});
     }
 
-    /** Apaga os arquivos de áudio do diário, os registros e o próprio diário. */
+    // Apaga os .m4a do diario; os registros saem por CASCADE
     public void excluirDiario(long id) {
         SQLiteDatabase db = getWritableDatabase();
         String[] args = {String.valueOf(id)};
@@ -132,36 +127,34 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 new File(c.getString(0)).delete();
             }
         }
-        db.delete(T_REGISTROS, "diario_id = ?", args); // garantia extra além do CASCADE
+        db.delete(T_REGISTROS, "diario_id = ?", args);
         db.delete(T_DIARIOS, "id = ?", args);
+    }
+
+    private static final String SQL_DIARIO = "SELECT d.id, d.nome, d.descricao, d.cor_etiqueta, "
+            + "d.data_criacao, (SELECT COUNT(*) FROM " + T_REGISTROS + " r WHERE r.diario_id = d.id) "
+            + "FROM " + T_DIARIOS + " d";
+
+    private DiarioModel mapearDiario(Cursor c) {
+        return new DiarioModel(c.getLong(0), c.getString(1), c.getString(2),
+                c.getString(3), c.getString(4), c.getInt(5));
     }
 
     public List<DiarioModel> listarDiarios() {
         List<DiarioModel> lista = new ArrayList<>();
-        String sql = "SELECT d.id, d.nome, d.descricao, d.cor_etiqueta, d.data_criacao, "
-                + "(SELECT COUNT(*) FROM " + T_REGISTROS + " r WHERE r.diario_id = d.id) "
-                + "FROM " + T_DIARIOS + " d ORDER BY d.id";
-        try (Cursor c = getReadableDatabase().rawQuery(sql, null)) {
+        try (Cursor c = getReadableDatabase().rawQuery(SQL_DIARIO + " ORDER BY d.id", null)) {
             while (c.moveToNext()) {
-                lista.add(new DiarioModel(c.getLong(0), c.getString(1), c.getString(2),
-                        c.getString(3), c.getString(4), c.getInt(5)));
+                lista.add(mapearDiario(c));
             }
         }
         return lista;
     }
 
-    /** Retorna o diário ou null se não existir. */
     public DiarioModel buscarDiario(long id) {
-        String sql = "SELECT d.id, d.nome, d.descricao, d.cor_etiqueta, d.data_criacao, "
-                + "(SELECT COUNT(*) FROM " + T_REGISTROS + " r WHERE r.diario_id = d.id) "
-                + "FROM " + T_DIARIOS + " d WHERE d.id = ?";
-        try (Cursor c = getReadableDatabase().rawQuery(sql, new String[]{String.valueOf(id)})) {
-            if (c.moveToFirst()) {
-                return new DiarioModel(c.getLong(0), c.getString(1), c.getString(2),
-                        c.getString(3), c.getString(4), c.getInt(5));
-            }
+        try (Cursor c = getReadableDatabase().rawQuery(SQL_DIARIO + " WHERE d.id = ?",
+                new String[]{String.valueOf(id)})) {
+            return c.moveToFirst() ? mapearDiario(c) : null;
         }
-        return null;
     }
 
     private long primeiroDiarioId() {
@@ -171,11 +164,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         }
     }
 
-    // ==================================================================
-    // REGISTROS DE VOZ
-    // ==================================================================
+    // ---------------- registros ----------------
 
-    /** Insere e devolve o novo id (ou -1 em caso de erro). */
     public long inserirRegistro(AudioModel a) {
         ContentValues cv = new ContentValues();
         cv.put("diario_id", a.getDiarioId());
@@ -188,42 +178,84 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return getWritableDatabase().insert(T_REGISTROS, null, cv);
     }
 
-    /**
-     * Lista os registros de um diário, do mais recente para o mais antigo.
-     * @param busca           texto procurado no título OU na anotação (vazio = sem filtro)
-     * @param somenteFavoritos true = só os marcados com estrela
-     */
-    public List<AudioModel> listarRegistros(long diarioId, String busca, boolean somenteFavoritos) {
-        StringBuilder where = new StringBuilder("diario_id = ?");
+    private static String orderBy(int ordem) {
+        switch (ordem) {
+            case ORDEM_ANTIGA:
+                return "r.data_hora ASC, r.id ASC";
+            case ORDEM_FAVORITOS:
+                return "r.favorito DESC, r.data_hora DESC, r.id DESC";
+            case ORDEM_TITULO:
+                return "r.titulo COLLATE NOCASE ASC, r.id ASC";
+            default:
+                return "r.data_hora DESC, r.id DESC";
+        }
+    }
+
+    private AudioModel mapearRegistro(Cursor c) {
+        return new AudioModel(c.getLong(0), c.getLong(1), c.getString(2), c.getString(3),
+                c.getString(4), c.getString(5), c.getLong(6), c.getInt(7) == 1);
+    }
+
+    // Registros de um diario, com busca (titulo ou nota) e filtro de favoritos
+    public List<AudioModel> listarRegistros(long diarioId, String busca,
+                                            boolean somenteFavoritos, int ordem) {
+        StringBuilder sql = new StringBuilder("SELECT " + COLUNAS
+                + " FROM " + T_REGISTROS + " r WHERE r.diario_id = ?");
         List<String> args = new ArrayList<>();
         args.add(String.valueOf(diarioId));
 
         if (busca != null && !busca.isEmpty()) {
-            where.append(" AND (titulo LIKE ? OR anotacao_texto LIKE ?)");
-            String like = "%" + busca + "%";
-            args.add(like);
-            args.add(like);
+            sql.append(" AND (r.titulo LIKE ? OR r.anotacao_texto LIKE ?)");
+            args.add("%" + busca + "%");
+            args.add("%" + busca + "%");
         }
         if (somenteFavoritos) {
-            where.append(" AND favorito = 1");
+            sql.append(" AND r.favorito = 1");
         }
+        sql.append(" ORDER BY ").append(orderBy(ordem));
 
         List<AudioModel> lista = new ArrayList<>();
-        try (Cursor c = getReadableDatabase().query(T_REGISTROS, null, where.toString(),
-                args.toArray(new String[0]), null, null, "data_hora DESC, id DESC")) {
+        try (Cursor c = getReadableDatabase().rawQuery(sql.toString(), args.toArray(new String[0]))) {
             while (c.moveToNext()) {
-                lista.add(new AudioModel(
-                        c.getLong(c.getColumnIndexOrThrow("id")),
-                        c.getLong(c.getColumnIndexOrThrow("diario_id")),
-                        c.getString(c.getColumnIndexOrThrow("titulo")),
-                        c.getString(c.getColumnIndexOrThrow("anotacao_texto")),
-                        c.getString(c.getColumnIndexOrThrow("caminho_arquivo")),
-                        c.getString(c.getColumnIndexOrThrow("data_hora")),
-                        c.getLong(c.getColumnIndexOrThrow("duracao_ms")),
-                        c.getInt(c.getColumnIndexOrThrow("favorito")) == 1));
+                lista.add(mapearRegistro(c));
             }
         }
         return lista;
+    }
+
+    // Favoritos de todos os diarios + nome do diario de origem e numero da pagina
+    // (posicao na ordem padrao: mais recente primeiro)
+    public List<AudioModel> listarFavoritos(String busca, int ordem) {
+        StringBuilder sql = new StringBuilder("SELECT " + COLUNAS + ", d.nome, "
+                + "(SELECT COUNT(*) FROM " + T_REGISTROS + " r2 WHERE r2.diario_id = r.diario_id "
+                + "AND (r2.data_hora > r.data_hora OR (r2.data_hora = r.data_hora AND r2.id > r.id))) + 1 "
+                + "FROM " + T_REGISTROS + " r JOIN " + T_DIARIOS + " d ON d.id = r.diario_id "
+                + "WHERE r.favorito = 1");
+        List<String> args = new ArrayList<>();
+
+        if (busca != null && !busca.isEmpty()) {
+            sql.append(" AND (r.titulo LIKE ? OR r.anotacao_texto LIKE ?)");
+            args.add("%" + busca + "%");
+            args.add("%" + busca + "%");
+        }
+        sql.append(" ORDER BY ").append(orderBy(ordem));
+
+        List<AudioModel> lista = new ArrayList<>();
+        try (Cursor c = getReadableDatabase().rawQuery(sql.toString(), args.toArray(new String[0]))) {
+            while (c.moveToNext()) {
+                AudioModel a = mapearRegistro(c);
+                a.setOrigem(c.getString(8), c.getInt(9));
+                lista.add(a);
+            }
+        }
+        return lista;
+    }
+
+    public int contarFavoritos() {
+        try (Cursor c = getReadableDatabase().rawQuery(
+                "SELECT COUNT(*) FROM " + T_REGISTROS + " WHERE favorito = 1", null)) {
+            return c.moveToFirst() ? c.getInt(0) : 0;
+        }
     }
 
     public void atualizarTitulo(long id, String titulo) {
@@ -246,18 +278,14 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         getWritableDatabase().update(T_REGISTROS, cv, "id = ?", new String[]{String.valueOf(id)});
     }
 
-    /** Apaga o arquivo físico e a linha do banco. */
+    // Arquivo fisico + linha do banco
     public void excluirRegistro(AudioModel a) {
         //noinspection ResultOfMethodCallIgnored
         new File(a.getCaminhoArquivo()).delete();
         getWritableDatabase().delete(T_REGISTROS, "id = ?", new String[]{String.valueOf(a.getId())});
     }
 
-    // ==================================================================
-    // MIGRAÇÃO da versão 1 (SharedPreferences/JSON) -> SQLite
-    // ==================================================================
-
-    /** Importa, uma única vez, os registros antigos para o primeiro sub-diário. */
+    // Importa uma vez os audios da v1 (SharedPreferences/JSON) para o primeiro diario
     public void importarLegadoSePreciso(Context context) {
         SharedPreferences prefs = context.getSharedPreferences("voicelog_prefs", Context.MODE_PRIVATE);
         String json = prefs.getString("audios", null);
@@ -282,7 +310,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         o.getLong("durationMillis"), false));
             }
         } catch (JSONException e) {
-            // JSON antigo corrompido: ignora
+            // json antigo invalido, ignora
         }
         prefs.edit().remove("audios").apply();
     }
