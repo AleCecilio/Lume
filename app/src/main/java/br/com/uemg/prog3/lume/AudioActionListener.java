@@ -1,4 +1,4 @@
-package br.com.uemg.prog3.voicelog;
+package br.com.uemg.prog3.lume;
 
 // Acoes disparadas pelos adapters; quem executa e a DiarioActivity
 public interface AudioActionListener {

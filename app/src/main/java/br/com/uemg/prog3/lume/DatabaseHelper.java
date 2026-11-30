@@ -1,4 +1,4 @@
-package br.com.uemg.prog3.voicelog;
+package br.com.uemg.prog3.lume;
 
 import android.content.ContentValues;
 import android.content.Context;
