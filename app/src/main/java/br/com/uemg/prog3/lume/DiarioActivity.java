@@ -1,4 +1,4 @@
-package br.com.uemg.prog3.voicelog;
+package br.com.uemg.prog3.lume;
 
 import android.Manifest;
 import android.content.Intent;
@@ -326,8 +326,8 @@ public class DiarioActivity extends AppCompatActivity implements AudioActionList
         MenuItem caderno = m.add(G_VIEW, M_NOTEBOOK, 1, R.string.view_notebook);
         MenuItem lista = m.add(G_VIEW, M_LIST, 2, R.string.view_list);
         m.setGroupCheckable(G_VIEW, true, true);
-        caderno.setChecked(modoPaginas);
-        lista.setChecked(!modoPaginas);
+        // Grupo exclusivo: setChecked(false) tambem marca o item, entao so o ativo e chamado
+        (modoPaginas ? caderno : lista).setChecked(true);
 
         m.add(0, 0, 3, R.string.menu_sort_header).setEnabled(false);
         MenuItem recente = m.add(G_SORT, M_RECENT, 4, R.string.sort_recent);
@@ -335,10 +335,9 @@ public class DiarioActivity extends AppCompatActivity implements AudioActionList
         MenuItem favoritos = m.add(G_SORT, M_FAV_FIRST, 6, R.string.sort_fav_first);
         MenuItem titulo = m.add(G_SORT, M_TITLE, 7, R.string.sort_title);
         m.setGroupCheckable(G_SORT, true, true);
-        recente.setChecked(ordem == DatabaseHelper.ORDEM_RECENTE);
-        antiga.setChecked(ordem == DatabaseHelper.ORDEM_ANTIGA);
-        favoritos.setChecked(ordem == DatabaseHelper.ORDEM_FAVORITOS);
-        titulo.setChecked(ordem == DatabaseHelper.ORDEM_TITULO);
+        // Mesma regra: marca apenas a ordenacao atual (indices iguais aos das constantes ORDEM_*)
+        MenuItem[] porOrdem = {recente, antiga, favoritos, titulo};
+        porOrdem[Math.max(0, Math.min(ordem, porOrdem.length - 1))].setChecked(true);
 
         menu.setOnMenuItemClickListener(item -> {
             switch (item.getItemId()) {
