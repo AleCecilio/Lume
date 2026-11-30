@@ -16,7 +16,6 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.VoiceLog">
 
-        <!-- Estante de sub-diários (tela inicial) -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -27,7 +26,6 @@
             </intent-filter>
         </activity>
 
-        <!-- Um sub-diário aberto: páginas, lista, busca e gravação -->
         <activity
             android:name=".DiarioActivity"
             android:exported="false"
@@ -35,7 +33,6 @@
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Permite compartilhar os .m4a sem FileUriExposedException -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

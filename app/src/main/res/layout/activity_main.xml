@@ -14,25 +14,24 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="16dp"
-        android:paddingVertical="14dp">
+        android:paddingVertical="10dp">
 
         <ImageView
-            android:layout_width="24dp"
-            android:layout_height="24dp"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/ic_mic"
-            android:tint="@color/chess_green" />
+            android:src="@drawable/ic_book"
+            android:tint="@color/lume_gold" />
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="10dp"
             android:layout_weight="1"
-            android:fontFamily="sans-serif-medium"
+            android:fontFamily="@font/petit_formal_script"
             android:text="@string/app_name"
-            android:textColor="@color/text_primary"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            android:textColor="@color/lume_gold_light"
+            android:textSize="32sp" />
 
         <TextView
             android:id="@+id/tvCount"
@@ -46,7 +45,7 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="@color/chess_border" />
+        android:background="@color/lume_brown" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvDiarios"
@@ -54,12 +53,12 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
-        android:padding="10dp" />
+        android:padding="8dp" />
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="@color/chess_border" />
+        android:background="@color/lume_brown" />
 
     <FrameLayout
         android:id="@+id/footer"

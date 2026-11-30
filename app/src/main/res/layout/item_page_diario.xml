@@ -1,194 +1,324 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Raiz precisa ser match_parent x match_parent (exigência do ViewPager2) -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="12dp">
+    android:paddingBottom="14dp"
+    android:paddingHorizontal="14dp"
+    android:paddingTop="10dp">
 
-    <ScrollView
+    <!-- pilha de folhas atras da pagina -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@drawable/bg_page"
-        android:fillViewport="true">
+        android:background="@drawable/bg_page_stack">
 
-        <LinearLayout
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="20dp">
+            android:layout_height="match_parent"
+            android:layout_marginBottom="10dp"
+            android:layout_marginEnd="10dp"
+            android:background="@drawable/bg_page_paper">
 
-            <!-- Cabeçalho de página de diário -->
-            <TextView
-                android:id="@+id/tvPageDate"
+            <!-- moldura com cantoneiras -->
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:letterSpacing="0.06"
-                android:textColor="@color/chess_green"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvPageTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:fontFamily="sans-serif-medium"
-                android:textColor="@color/text_primary"
-                android:textSize="26sp"
-                android:textStyle="bold" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:gravity="end"
-                android:orientation="horizontal">
+                android:layout_height="match_parent"
+                android:layout_margin="10dp"
+                android:background="@drawable/bg_page_frame">
 
                 <ImageView
-                    android:id="@+id/ivFav"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/cd_favorite"
-                    android:padding="8dp"
-                    android:src="@drawable/ic_star_outline" />
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_gravity="top|start"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_corner_ornament"
+                    android:tint="@color/paper_gold" />
 
                 <ImageView
-                    android:id="@+id/ivShare"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/cd_share"
-                    android:padding="8dp"
-                    android:src="@drawable/ic_share"
-                    android:tint="@color/text_secondary" />
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_gravity="top|end"
+                    android:importantForAccessibility="no"
+                    android:rotation="90"
+                    android:src="@drawable/ic_corner_ornament"
+                    android:tint="@color/paper_gold" />
 
                 <ImageView
-                    android:id="@+id/ivRename"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/cd_rename"
-                    android:padding="8dp"
-                    android:src="@drawable/ic_edit"
-                    android:tint="@color/text_secondary" />
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_gravity="bottom|end"
+                    android:importantForAccessibility="no"
+                    android:rotation="180"
+                    android:src="@drawable/ic_corner_ornament"
+                    android:tint="@color/paper_gold" />
 
                 <ImageView
-                    android:id="@+id/ivDelete"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/cd_delete"
-                    android:padding="8dp"
-                    android:src="@drawable/ic_delete"
-                    android:tint="@color/text_secondary" />
-            </LinearLayout>
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_gravity="bottom|start"
+                    android:importantForAccessibility="no"
+                    android:rotation="270"
+                    android:src="@drawable/ic_corner_ornament"
+                    android:tint="@color/paper_gold" />
+            </FrameLayout>
 
-            <View
+            <ScrollView
                 android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginVertical="12dp"
-                android:background="@color/chess_border" />
-
-            <!-- Player completo -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <FrameLayout
-                    android:id="@+id/btnPlay"
-                    android:layout_width="56dp"
-                    android:layout_height="56dp"
-                    android:background="@drawable/bg_play_square"
-                    android:clickable="true"
-                    android:contentDescription="@string/cd_play_pause"
-                    android:focusable="true">
-
-                    <ImageView
-                        android:id="@+id/ivPlay"
-                        android:layout_width="30dp"
-                        android:layout_height="30dp"
-                        android:layout_gravity="center"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_play" />
-                </FrameLayout>
+                android:layout_height="match_parent"
+                android:fillViewport="true"
+                android:scrollbars="none">
 
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    android:paddingBottom="28dp"
+                    android:paddingHorizontal="32dp"
+                    android:paddingTop="26dp">
 
-                    <SeekBar
-                        android:id="@+id/sbProgress"
+                    <!-- data e numero da pagina -->
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:paddingStart="8dp"
-                        android:paddingEnd="8dp"
-                        android:progressBackgroundTint="@color/chess_border"
-                        android:progressTint="@color/chess_green"
-                        android:thumbTint="@color/chess_green" />
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tvPageDate"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:letterSpacing="0.04"
+                            android:textColor="@color/ink_soft"
+                            android:textSize="10sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvPageIndicator"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:fontFamily="monospace"
+                            android:textColor="@color/ink_soft"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <!-- endereco de origem (so no diario Favoritos) -->
+                    <TextView
+                        android:id="@+id/tvOrigem"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/bg_origin_pill"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="4dp"
+                        android:textColor="@color/ink"
+                        android:textSize="12sp"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/tvPageTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:fontFamily="serif"
+                        android:textColor="@color/ink"
+                        android:textSize="24sp"
+                        android:textStyle="bold" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:paddingHorizontal="8dp">
+                        android:layout_marginTop="4dp"
+                        android:gravity="end"
+                        android:orientation="horizontal">
 
-                        <TextView
-                            android:id="@+id/tvElapsed"
+                        <ImageView
+                            android:id="@+id/ivFav"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/cd_favorite"
+                            android:padding="8dp"
+                            android:src="@drawable/ic_star_outline" />
+
+                        <ImageView
+                            android:id="@+id/ivShare"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/cd_share"
+                            android:padding="8dp"
+                            android:src="@drawable/ic_share"
+                            android:tint="@color/ink_soft" />
+
+                        <ImageView
+                            android:id="@+id/ivRename"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/cd_rename"
+                            android:padding="8dp"
+                            android:src="@drawable/ic_edit"
+                            android:tint="@color/ink_soft" />
+
+                        <ImageView
+                            android:id="@+id/ivDelete"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:contentDescription="@string/cd_delete"
+                            android:padding="8dp"
+                            android:src="@drawable/ic_delete"
+                            android:tint="@color/ink_soft" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginVertical="10dp"
+                        android:alpha="0.6"
+                        android:background="@color/lume_gold" />
+
+                    <!-- player -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_player_plaque"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="12dp">
+
+                        <FrameLayout
+                            android:id="@+id/btnPlay"
+                            android:layout_width="54dp"
+                            android:layout_height="54dp"
+                            android:background="@drawable/bg_play_gold"
+                            android:clickable="true"
+                            android:contentDescription="@string/cd_play_pause"
+                            android:focusable="true">
+
+                            <ImageView
+                                android:id="@+id/ivPlay"
+                                android:layout_width="28dp"
+                                android:layout_height="28dp"
+                                android:layout_gravity="center"
+                                android:layout_marginBottom="2dp"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_play"
+                                android:tint="@color/ink" />
+                        </FrameLayout>
+
+                        <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
                             android:layout_weight="1"
-                            android:fontFamily="monospace"
-                            android:textColor="@color/text_primary"
-                            android:textSize="13sp" />
+                            android:orientation="vertical">
 
-                        <TextView
-                            android:id="@+id/tvTotal"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="monospace"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="13sp" />
+                            <SeekBar
+                                android:id="@+id/sbProgress"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:paddingEnd="8dp"
+                                android:paddingStart="8dp"
+                                android:progressBackgroundTint="@color/lume_brown_light"
+                                android:progressTint="@color/lume_gold"
+                                android:thumbTint="@color/lume_gold_matte" />
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="horizontal"
+                                android:paddingHorizontal="8dp">
+
+                                <TextView
+                                    android:id="@+id/tvElapsed"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:fontFamily="monospace"
+                                    android:textColor="@color/lume_gold_light"
+                                    android:textSize="12sp" />
+
+                                <TextView
+                                    android:id="@+id/tvTotal"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="monospace"
+                                    android:textColor="@color/lume_gold"
+                                    android:textSize="12sp" />
+                            </LinearLayout>
+                        </LinearLayout>
                     </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginVertical="14dp"
+                        android:alpha="0.6"
+                        android:background="@color/lume_gold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:letterSpacing="0.08"
+                        android:text="@string/label_notes"
+                        android:textColor="@color/ink_soft"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <br.com.uemg.prog3.lume.LinedEditText
+                        android:id="@+id/etNote"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:background="@null"
+                        android:fontFamily="serif"
+                        android:gravity="top|start"
+                        android:hint="@string/hint_note"
+                        android:importantForAutofill="no"
+                        android:inputType="textMultiLine|textCapSentences"
+                        android:lineSpacingExtra="8dp"
+                        android:minLines="8"
+                        android:padding="2dp"
+                        android:textColor="@color/ink"
+                        android:textColorHint="@color/ink_soft"
+                        android:textSize="16sp" />
                 </LinearLayout>
-            </LinearLayout>
+            </ScrollView>
 
+            <!-- sombra da dobra central -->
             <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginVertical="16dp"
-                android:background="@color/chess_border" />
+                android:layout_width="22dp"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_page_fold" />
 
-            <!-- Bloco de notas -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:letterSpacing="0.08"
-                android:text="@string/label_notes"
-                android:textColor="@color/text_secondary"
-                android:textSize="11sp"
-                android:textStyle="bold" />
+            <!-- setas para folhear -->
+            <ImageView
+                android:id="@+id/ivPrev"
+                android:layout_width="30dp"
+                android:layout_height="48dp"
+                android:layout_gravity="start|center_vertical"
+                android:layout_marginStart="2dp"
+                android:alpha="0.7"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/cd_prev"
+                android:padding="3dp"
+                android:src="@drawable/ic_chevron_left"
+                android:tint="@color/paper_gold" />
 
-            <EditText
-                android:id="@+id/etNote"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/bg_input"
-                android:gravity="top|start"
-                android:hint="@string/hint_note"
-                android:importantForAutofill="no"
-                android:inputType="textMultiLine|textCapSentences"
-                android:minLines="8"
-                android:padding="14dp"
-                android:textColor="@color/text_primary"
-                android:textColorHint="@color/text_secondary"
-                android:textSize="15sp" />
-        </LinearLayout>
-    </ScrollView>
+            <ImageView
+                android:id="@+id/ivNext"
+                android:layout_width="30dp"
+                android:layout_height="48dp"
+                android:layout_gravity="end|center_vertical"
+                android:layout_marginEnd="2dp"
+                android:alpha="0.7"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/cd_next"
+                android:padding="3dp"
+                android:src="@drawable/ic_chevron_right"
+                android:tint="@color/paper_gold" />
+        </FrameLayout>
+    </FrameLayout>
 </FrameLayout>
