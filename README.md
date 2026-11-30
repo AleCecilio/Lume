@@ -35,11 +35,11 @@ O Lume permite gravar pequenos áudios pelo microfone, dar um título a cada um,
 
 | Estante inicial de cadernos e Favoritos | Visão interna em modo Caderno |
 | :---: | :---: |
-| ![Estante inicial de cadernos](screenshots/estante_inicial.png) | ![Visão interna em modo Caderno](screenshots/visão_interna_modo_caderno.png) |
+| ![Estante inicial de cadernos](screenshots/estante_inicial.jpeg) | ![Visão interna em modo Caderno](screenshots/visão_interna_modo_caderno.jpeg) |
 
 | Menu retrátil de Exibição e modo Lista | Criação de novo sub-diário |
 | :---: | :---: |
-| ![Menu retrátil de Exibição](screenshots/menu_retrátil_de_exibição.png) | ![Criação de diário](screenshots/criação_de_diário.png) |
+| ![Menu retrátil de Exibição](screenshots/menu_retrátil_de_exibição.jpeg) | ![Criação de diário](screenshots/criação_de_diário.jpeg) |
 
 ---
 
