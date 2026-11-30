@@ -1,106 +1,81 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Diário medieval: capa de couro, lombada com faixas, cantoneiras e fecho
-     dourados envelhecidos, fita vermelha e microfone verde em relevo.
-     Tudo dentro da "zona segura" (66dp centrais) do ícone adaptativo. -->
+<!-- Emblema desenhado em 100x100 e reduzido (0.58) para sobrar folga na zona segura -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <group
+        android:scaleX="0.58"
+        android:scaleY="0.58"
+        android:translateX="25"
+        android:translateY="25">
 
-    <!-- Sombra projetada do livro -->
-    <path
-        android:fillAlpha="0.35"
-        android:fillColor="#000000"
-        android:pathData="M31.5,26.5h50v60h-50z" />
+        <!-- capa -->
+        <path
+            android:fillColor="#3E5B40"
+            android:pathData="M22,6H78A16,16 0 0 1 94,22V78A16,16 0 0 1 78,94H22A16,16 0 0 1 6,78V22A16,16 0 0 1 22,6Z"
+            android:strokeColor="#2B1E14"
+            android:strokeWidth="2" />
 
-    <!-- Folhas (pergaminho) aparecendo na lateral direita e embaixo -->
-    <path
-        android:fillColor="#CDBE98"
-        android:pathData="M78,26h3v57h-3z" />
-    <path
-        android:fillColor="#B7A77F"
-        android:pathData="M40,83h38v2.5h-38z" />
+        <!-- lombada com faixas douradas -->
+        <group>
+            <clip-path android:pathData="M22,6H78A16,16 0 0 1 94,22V78A16,16 0 0 1 78,94H22A16,16 0 0 1 6,78V22A16,16 0 0 1 22,6Z" />
+            <path android:fillColor="#2F4631" android:pathData="M0,0H22V100H0Z" />
+            <path android:fillColor="#C8A252" android:pathData="M0,22H22V27H0Z" />
+            <path android:fillColor="#C8A252" android:pathData="M0,47H22V52H0Z" />
+            <path android:fillColor="#C8A252" android:pathData="M0,73H22V78H0Z" />
+        </group>
+        <path
+            android:pathData="M22,6V94"
+            android:strokeColor="#2B1E14"
+            android:strokeWidth="1.2" />
 
-    <!-- Capa de couro -->
-    <path
-        android:fillColor="#302E2B"
-        android:pathData="M38,24h40v60h-40z"
-        android:strokeColor="#1A1816"
-        android:strokeWidth="0.8" />
+        <!-- moldura dourada -->
+        <path
+            android:pathData="M28,16H86V84H28Z"
+            android:strokeColor="#C8A252"
+            android:strokeWidth="1.2" />
+        <path android:pathData="M28,25V16H37" android:strokeColor="#C8A252" android:strokeWidth="2.6" />
+        <path android:pathData="M77,16H86V25" android:strokeColor="#C8A252" android:strokeWidth="2.6" />
+        <path android:pathData="M86,75V84H77" android:strokeColor="#C8A252" android:strokeWidth="2.6" />
+        <path android:pathData="M37,84H28V75" android:strokeColor="#C8A252" android:strokeWidth="2.6" />
 
-    <!-- Lombada -->
-    <path
-        android:fillColor="#3A3733"
-        android:pathData="M30,24h8v60h-8z"
-        android:strokeColor="#1A1816"
-        android:strokeWidth="0.8" />
-    <!-- Faixas douradas da lombada -->
-    <path
-        android:fillColor="#B89B5E"
-        android:pathData="M30,32h8v2h-8z" />
-    <path
-        android:fillColor="#B89B5E"
-        android:pathData="M30,42h8v2h-8z" />
-    <path
-        android:fillColor="#B89B5E"
-        android:pathData="M30,64h8v2h-8z" />
-    <path
-        android:fillColor="#B89B5E"
-        android:pathData="M30,74h8v2h-8z" />
+        <!-- estrelas -->
+        <path android:fillColor="#E0B94F" android:pathData="M57,19L58.8,23.2L63,25L58.8,26.8L57,31L55.2,26.8L51,25L55.2,23.2Z" />
+        <path android:fillColor="#E0B94F" android:pathData="M44,22L45.1,23.9L47,25L45.1,26.1L44,28L42.9,26.1L41,25L42.9,23.9Z" />
+        <path android:fillColor="#E0B94F" android:pathData="M70,22L71.1,23.9L73,25L71.1,26.1L70,28L68.9,26.1L67,25L68.9,23.9Z" />
 
-    <!-- Moldura interna gravada na capa -->
-    <path
-        android:pathData="M44,30h28v48h-28z"
-        android:strokeColor="#6E5E3A"
-        android:strokeWidth="0.9" />
+        <!-- ramos -->
+        <path
+            android:pathData="M47,66C34,62 33,50 40,42"
+            android:strokeColor="#8FA866"
+            android:strokeLineCap="round"
+            android:strokeWidth="1.6" />
+        <path
+            android:pathData="M67,66C80,62 81,50 74,42"
+            android:strokeColor="#8FA866"
+            android:strokeLineCap="round"
+            android:strokeWidth="1.6" />
+        <path android:fillColor="#8FA866" android:pathData="M40,42C36,38 37,33 41,31C44,35 43,39 40,42Z" />
+        <path android:fillColor="#8FA866" android:pathData="M35.5,53C31,52 29.5,48 31.5,45.5C35,46 36.5,49.5 35.5,53Z" />
+        <path android:fillColor="#8FA866" android:pathData="M43,59C39.5,60 36.5,58 36,55C39.5,54 42.5,56 43,59Z" />
+        <path android:fillColor="#8FA866" android:pathData="M74,42C78,38 77,33 73,31C70,35 71,39 74,42Z" />
+        <path android:fillColor="#8FA866" android:pathData="M78.5,53C83,52 84.5,48 82.5,45.5C79,46 77.5,49.5 78.5,53Z" />
+        <path android:fillColor="#8FA866" android:pathData="M71,59C74.5,60 77.5,58 78,55C74.5,54 71.5,56 71,59Z" />
 
-    <!-- Cantoneiras metálicas -->
-    <path
-        android:fillColor="#B89B5E"
-        android:pathData="M70,24h8v8z" />
-    <path
-        android:fillColor="#B89B5E"
-        android:pathData="M78,76v8h-8z" />
-    <path
-        android:fillColor="#B89B5E"
-        android:pathData="M38,24h8l-8,8z" />
-    <path
-        android:fillColor="#B89B5E"
-        android:pathData="M38,76l8,8h-8z" />
+        <!-- microfone -->
+        <path android:fillColor="#EAD9A8" android:pathData="M49,42A8,8 0 0 1 65,42V46A8,8 0 0 1 49,46Z" />
+        <path android:pathData="M50.5,40.5H63.5M50.5,44.5H63.5M50.5,48.5H63.5" android:strokeColor="#3E5B40" android:strokeWidth="1.8" />
+        <path
+            android:pathData="M45,46V49A12,12 0 0 0 69,49V46M57,61V68"
+            android:strokeColor="#EAD9A8"
+            android:strokeLineCap="round"
+            android:strokeWidth="2.6" />
 
-    <!-- Fecho lateral -->
-    <path
-        android:fillColor="#B89B5E"
-        android:pathData="M76,48h5v12h-5z"
-        android:strokeColor="#6E5E3A"
-        android:strokeWidth="0.6" />
-    <path
-        android:fillColor="#5A4A28"
-        android:pathData="M77.2,54a1.3,1.3 0,1 0,2.6 0a1.3,1.3 0,1 0,-2.6 0z" />
-
-    <!-- Fita marcadora vermelha -->
-    <path
-        android:fillColor="#CA3431"
-        android:pathData="M64,84h5v4l-2.5,-1.8l-2.5,1.8z" />
-
-    <!-- Microfone: sombra do relevo -->
-    <path
-        android:fillColor="#1A1816"
-        android:pathData="M54.8,44.8a4,4 0,0 1,8 0v8a4,4 0,0 1,-8 0z" />
-    <path
-        android:pathData="M51.8,52.8a7,7 0,0 0,14 0M58.8,59.8v6M54.8,65.8h8"
-        android:strokeColor="#1A1816"
-        android:strokeLineCap="round"
-        android:strokeWidth="1.8" />
-
-    <!-- Microfone: verde #81B64C -->
-    <path
-        android:fillColor="#81B64C"
-        android:pathData="M54,44a4,4 0,0 1,8 0v8a4,4 0,0 1,-8 0z" />
-    <path
-        android:pathData="M51,52a7,7 0,0 0,14 0M58,59v6M54,65h8"
-        android:strokeColor="#81B64C"
-        android:strokeLineCap="round"
-        android:strokeWidth="1.8" />
+        <!-- livro aberto -->
+        <path android:fillColor="#A9793F" android:pathData="M29,77.5C40,74.5 51,75 57,80.5C63,75 74,74.5 85,77.5V80C74,77.5 63,78 57,82.5C51,78 40,77.5 29,80Z" />
+        <path android:fillColor="#EAD9A8" android:pathData="M57,69C51,65.5 40,65.5 31,69V79C40,76 51,76.5 57,80Z" />
+        <path android:fillColor="#DEC98F" android:pathData="M57,69C63,65.5 74,65.5 83,69V79C74,76 63,76.5 57,80Z" />
+    </group>
 </vector>

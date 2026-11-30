@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">Lume</string>
 
-    <!-- Estante de sub-diários -->
+    <!-- estante -->
     <string name="cadernos_one">1 sub-diário</string>
     <string name="cadernos_many">%d sub-diários</string>
     <string name="btn_new_diario">NOVO SUB-DIÁRIO</string>
@@ -16,15 +16,26 @@
     <string name="delete_diario_title">Excluir sub-diário</string>
     <string name="delete_diario_message">\"%1$s\" e todos os seus registros de voz (%2$d) serão apagados permanentemente, incluindo os arquivos de áudio.</string>
     <string name="error_last_diario">Mantenha ao menos um sub-diário no aplicativo.</string>
+    <string name="favoritos_nome">Favoritos</string>
+    <string name="favoritos_desc">Páginas marcadas com estrela</string>
 
-    <!-- Tela do sub-diário -->
-    <string name="tab_pages">PÁGINAS</string>
-    <string name="tab_list">LISTA</string>
+    <!-- sub-diário -->
+    <string name="menu_display">Exibição ▾</string>
+    <string name="menu_view_header">Modo de visualização</string>
+    <string name="view_notebook">Caderno</string>
+    <string name="view_list">Lista</string>
+    <string name="menu_sort_header">Ordenar por</string>
+    <string name="sort_recent">Mais recente</string>
+    <string name="sort_oldest">Mais antiga</string>
+    <string name="sort_fav_first">Favoritos primeiro</string>
+    <string name="sort_title">Título (A-Z)</string>
     <string name="hint_search">Buscar por título ou nota</string>
     <string name="page_indicator">Página %1$d de %2$d</string>
-    <string name="page_indicator_none">Sem páginas</string>
+    <string name="page_origin">📍 %1$s • Página %2$d</string>
+    <string name="list_origin">%1$s • %2$s (p. %3$d)</string>
     <string name="empty_diario">Nenhum registro neste sub-diário.\nToque em NOVO REGISTRO DE VOZ para começar.</string>
     <string name="empty_search">Nenhum registro encontrado.</string>
+    <string name="empty_favoritos">Nenhum favorito por aqui.\nToque na estrela de uma página para guardá-la.</string>
     <string name="label_notes">ANOTAÇÕES</string>
     <string name="hint_note">Escreva uma nota sobre este áudio…</string>
     <string name="menu_rename">Renomear</string>
@@ -33,7 +44,7 @@
     <string name="share_chooser">Compartilhar áudio</string>
     <string name="share_error">Arquivo de áudio não encontrado.</string>
 
-    <!-- Gravação -->
+    <!-- gravação -->
     <string name="btn_new">NOVO REGISTRO DE VOZ</string>
     <string name="status_recording">● GRAVANDO</string>
     <string name="status_paused">❚❚ PAUSADO</string>
@@ -44,7 +55,7 @@
     <string name="btn_discard">DESCARTAR</string>
     <string name="default_title">Registro %1$s</string>
 
-    <!-- Diálogos -->
+    <!-- diálogos -->
     <string name="rename_title">Renomear registro</string>
     <string name="delete_title">Excluir registro</string>
     <string name="delete_message">\"%1$s\" será removido permanentemente do aparelho.</string>
@@ -53,7 +64,7 @@
     <string name="action_delete">Excluir</string>
     <string name="action_open_settings">Abrir configurações</string>
 
-    <!-- Mensagens -->
+    <!-- mensagens -->
     <string name="permission_denied">Permissão do microfone necessária para gravar.</string>
     <string name="permission_settings_title">Permissão necessária</string>
     <string name="permission_settings_message">O acesso ao microfone foi negado. Ative-o nas configurações do app para gravar.</string>
@@ -63,7 +74,7 @@
     <string name="delete_error">Não foi possível apagar o arquivo de áudio.</string>
     <string name="save_error">Não foi possível salvar o registro.</string>
 
-    <!-- Acessibilidade -->
+    <!-- acessibilidade -->
     <string name="cd_play_pause">Reproduzir ou pausar</string>
     <string name="cd_rename">Renomear</string>
     <string name="cd_delete">Excluir</string>
@@ -72,4 +83,7 @@
     <string name="cd_filter_fav">Mostrar apenas favoritos</string>
     <string name="cd_share">Compartilhar</string>
     <string name="cd_more">Mais opções</string>
+    <string name="cd_search">Buscar</string>
+    <string name="cd_prev">Página anterior</string>
+    <string name="cd_next">Próxima página</string>
 </resources>

@@ -3,7 +3,7 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- Paleta inspirada no Chess.com (dark) -->
+    <!-- base escura -->
     <color name="chess_background">#262421</color>
     <color name="chess_surface">#302E2B</color>
     <color name="chess_topbar">#211F1C</color>
@@ -21,4 +21,23 @@
 
     <color name="text_primary">#FFFFFF</color>
     <color name="text_secondary">#9E9C99</color>
+
+    <!-- couro e dourado envelhecido -->
+    <color name="lume_brown">#4E3629</color>
+    <color name="lume_brown_dark">#3A271E</color>
+    <color name="lume_brown_light">#6D4C3D</color>
+    <color name="lume_gold">#C8A252</color>
+    <color name="lume_gold_matte">#D4AF37</color>
+    <color name="lume_gold_light">#E8D9A8</color>
+
+    <!-- folha de papel -->
+    <color name="paper_top">#EFE6CD</color>
+    <color name="paper_bottom">#E2D3AF</color>
+    <color name="paper_edge">#B8A57C</color>
+    <color name="paper_stack_1">#B5A47E</color>
+    <color name="paper_stack_2">#CDBD97</color>
+    <color name="paper_stack_3">#DCCDA8</color>
+    <color name="paper_gold">#9C7B3C</color>
+    <color name="ink">#3A271E</color>
+    <color name="ink_soft">#7A6049</color>
 </resources>
